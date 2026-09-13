@@ -21,6 +21,22 @@ cargo run
 
 The app needs a terminal of at least 54 × 18 cells. Resize it if the compact-space notice appears.
 
+## Install
+
+With Rust and Cargo installed, install the latest version from `git.alpyr.net` with:
+
+```bash
+curl -fsSL https://git.alpyr.net/Angel-JASG/terminal-personality/raw/branch/main/install.sh | sh
+```
+
+Then launch it with:
+
+```bash
+terminal-personality
+```
+
+The installer invokes `cargo install` against the public repository, so it builds the reviewed source locally instead of downloading an opaque binary. If Rust is not installed yet, install it first from [rustup.rs](https://rustup.rs/).
+
 ## Controls
 
 | Key | Action |
