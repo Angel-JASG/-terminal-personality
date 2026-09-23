@@ -8,6 +8,7 @@ pub enum Action {
     Back,
     Quit,
     Restart,
+    Save,
     ToggleLanguage,
 }
 
@@ -24,6 +25,7 @@ impl Input {
             KeyCode::Esc => Some(Action::Back),
             KeyCode::Char('q') => Some(Action::Quit),
             KeyCode::Char('r') => Some(Action::Restart),
+            KeyCode::Char('s') => Some(Action::Save),
             KeyCode::Char('l') => Some(Action::ToggleLanguage),
             _ => None,
         }

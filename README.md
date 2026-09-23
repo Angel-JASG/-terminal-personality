@@ -45,6 +45,7 @@ The installer invokes `cargo install` against the public repository, so it build
 | `Enter` | Confirm / select |
 | `Esc` | Go back |
 | `r` | Restart the test from results |
+| `s` | Save the result to `terminal-personality-result.md` |
 | `l` | Switch between English and Spanish |
 | `q` | Quit |
 
@@ -53,6 +54,8 @@ The installer invokes `cargo install` against the public repository, so it build
 The current version includes eight Spanish/English dilemmas about production incidents, warnings, editor setup, mystery code, abstraction, reviews, AI, and documentation. Five archetypes are scored across craft, momentum, forensics, ritual, and collaboration. The content models, scoring interface, effects layer, input map, UI theme, and navigation state remain separated for further expansion.
 
 The interface ships in English and Spanish. Press `l` at any time to switch language; the future content layer can follow the same localized-data pattern.
+
+Results show a profile across the five dimensions, practical next practices to try, and can be saved to a Markdown report with `s`.
 
 Content sources and editorial principles are documented in [docs/content-research.md](docs/content-research.md).
 

@@ -65,11 +65,6 @@ fn splash(frame: &mut Frame, app: &App) {
         .centered(),
         Line::from("").centered(),
         Line::from(Span::styled(t(language, "intro"), theme::muted())).centered(),
-        Line::from(Span::styled(
-            t(language, "intro_placeholder"),
-            theme::muted(),
-        ))
-        .centered(),
         Line::from("").centered(),
         Line::from(vec![
             Span::styled("Enter", theme::accent()),
@@ -156,11 +151,6 @@ fn about(frame: &mut Frame, app: &App) {
     let text = Text::from(vec![
         Line::from(Span::styled(t(language, "title"), theme::title())),
         Line::from(""),
-        Line::from(Span::styled(
-            t(language, "about_placeholder"),
-            theme::muted(),
-        )),
-        Line::from(""),
         Line::from(Span::styled(t(language, "about_copy"), theme::muted())),
         Line::from(""),
         Line::from(vec![
@@ -246,8 +236,8 @@ fn test(frame: &mut Frame, app: &App) {
 
 fn results(frame: &mut Frame, app: &App) {
     let language = app.language();
-    let area = centered(frame.area(), 78, 25);
-    frame.render_widget(components::panel(t(language, "result_template")), area);
+    let area = centered(frame.area(), 78, 28);
+    frame.render_widget(components::panel(t(language, "result")), area);
     let body = area.inner(Margin::new(2, 1));
     let rows = Layout::default()
         .direction(Direction::Vertical)
@@ -256,7 +246,9 @@ fn results(frame: &mut Frame, app: &App) {
             Constraint::Length(2),
             Constraint::Length(3),
             Constraint::Length(1),
-            Constraint::Length(8),
+            Constraint::Length(5),
+            Constraint::Length(1),
+            Constraint::Length(7),
             Constraint::Min(1),
         ])
         .split(body);
@@ -272,11 +264,8 @@ fn results(frame: &mut Frame, app: &App) {
         rows[0],
     );
     frame.render_widget(Paragraph::new(title).style(theme::title()), rows[1]);
-    let score = result
-        .map(|value| value.score_label.as_str())
-        .unwrap_or("[SCORE PLACEHOLDER]");
     frame.render_widget(
-        Paragraph::new(format!("{description}  {score}"))
+        Paragraph::new(description)
             .style(theme::muted())
             .wrap(Wrap { trim: true }),
         rows[2],
@@ -296,17 +285,45 @@ fn results(frame: &mut Frame, app: &App) {
             })
             .collect();
         frame.render_widget(Paragraph::new(dimension_lines), rows[4]);
+        let practice_lines: Vec<Line> = result
+            .recommendations
+            .iter()
+            .map(|recommendation| {
+                Line::from(vec![
+                    Span::styled("• ", theme::accent()),
+                    Span::raw(recommendation.as_str()),
+                ])
+            })
+            .collect();
+        frame.render_widget(
+            Paragraph::new(t(language, "practices")).style(theme::accent()),
+            rows[5],
+        );
+        frame.render_widget(
+            Paragraph::new(practice_lines).wrap(Wrap { trim: true }),
+            rows[6],
+        );
     }
-    components::footer(
-        frame,
-        rows[5],
-        &[
-            ("r", t(language, "restart")),
-            ("Enter", t(language, "menu")),
-            ("l", t(language, "language")),
-            ("q", t(language, "quit")),
-        ],
-    );
+    if let Some(notice) = app.notice() {
+        let label = if notice.ok {
+            format!("{} {}", t(language, "saved"), notice.filename)
+        } else {
+            t(language, "save_failed").to_string()
+        };
+        frame.render_widget(Paragraph::new(label).style(theme::accent()), rows[7]);
+    } else {
+        components::footer(
+            frame,
+            rows[7],
+            &[
+                ("r", t(language, "restart")),
+                ("s", t(language, "save")),
+                ("Enter", t(language, "menu")),
+                ("l", t(language, "language")),
+                ("q", t(language, "quit")),
+            ],
+        );
+    }
 }
 
 fn draw_too_small(frame: &mut Frame) {
