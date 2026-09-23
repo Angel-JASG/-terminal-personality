@@ -1,10 +1,10 @@
-use std::time::Instant;
+use std::time::{Duration, Instant};
 
 use crate::{
     content::{language::Language, questions::placeholder_questions},
     effects::Effects,
     input::Action,
-    quiz::{PersonalityScorer, Question, QuizState, ResultSummary, Scorer},
+    quiz::{PersonalityScorer, Question, QuizState, ResultSummary, Scorer, export_result},
 };
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -16,6 +16,12 @@ pub enum Screen {
     Results,
 }
 
+pub struct SaveNotice {
+    pub ok: bool,
+    pub filename: String,
+    pub expires: Instant,
+}
+
 pub struct App {
     screen: Screen,
     language: Language,
@@ -25,6 +31,7 @@ pub struct App {
     result: Option<ResultSummary>,
     effects: Effects,
     last_tick: Instant,
+    notice: Option<SaveNotice>,
     quit: bool,
 }
 
@@ -41,6 +48,7 @@ impl App {
             result: None,
             effects: Effects::new(Screen::Splash),
             last_tick: Instant::now(),
+            notice: None,
             quit: false,
         }
     }
@@ -69,9 +77,17 @@ impl App {
     pub fn should_quit(&self) -> bool {
         self.quit
     }
+    pub fn notice(&self) -> Option<&SaveNotice> {
+        self.notice.as_ref()
+    }
 
     pub fn tick(&mut self) {
         self.effects.tick(self.last_tick.elapsed());
+        if let Some(notice) = &self.notice
+            && notice.expires <= Instant::now()
+        {
+            self.notice = None;
+        }
         self.last_tick = Instant::now();
     }
 
@@ -100,6 +116,7 @@ impl App {
             Screen::Test => self.handle_test(action),
             Screen::Results => match action {
                 Action::Restart => self.restart(),
+                Action::Save => self.save_result(),
                 Action::Confirm | Action::Back => self.go_to(Screen::Menu),
                 _ => {}
             },
@@ -154,6 +171,17 @@ impl App {
         self.quiz = QuizState::new(self.questions.len());
         self.result = None;
         self.go_to(Screen::Test);
+    }
+
+    fn save_result(&mut self) {
+        if let Some(result) = &self.result {
+            let filename = export_result(self.language, result);
+            self.notice = Some(SaveNotice {
+                ok: filename.is_ok(),
+                filename: filename.unwrap_or_default(),
+                expires: Instant::now() + Duration::from_secs(4),
+            });
+        }
     }
 
     fn go_to(&mut self, screen: Screen) {

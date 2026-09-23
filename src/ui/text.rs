@@ -3,10 +3,12 @@ use crate::content::language::Language;
 pub fn t(language: Language, key: &str) -> &'static str {
     match (language, key) {
         (_, "title") => "TERMINAL PERSONALITY",
-        (Language::English, "intro") => "A developer personality experience.",
-        (Language::Spanish, "intro") => "Una experiencia de personalidad para programadores.",
-        (Language::English, "intro_placeholder") => "[INTRODUCTION PLACEHOLDER]",
-        (Language::Spanish, "intro_placeholder") => "[INTRODUCCIÓN PLACEHOLDER]",
+        (Language::English, "intro") => {
+            "A satirical personality test for developers, grounded in real engineering trade-offs."
+        }
+        (Language::Spanish, "intro") => {
+            "Un test de personalidad satírico para programadores, basado en dilemas reales de ingeniería."
+        }
         (Language::English, "begin") => "begin",
         (Language::Spanish, "begin") => "comenzar",
         (Language::English, "system_ready") => "system ready",
@@ -29,26 +31,40 @@ pub fn t(language: Language, key: &str) -> &'static str {
         (Language::Spanish, "test_session") => "sesión de test",
         (Language::English, "question") => "QUESTION",
         (Language::Spanish, "question") => "PREGUNTA",
-        (Language::English, "result_template") => "result template",
-        (Language::Spanish, "result_template") => "plantilla de resultado",
+        (Language::English, "result") => "result",
+        (Language::Spanish, "result") => "resultado",
+        (Language::English, "practices") => "PRACTICES TO TRY",
+        (Language::Spanish, "practices") => "PRÁCTICAS A PROBAR",
         (Language::English, "restart") => "restart",
         (Language::Spanish, "restart") => "reiniciar",
+        (Language::English, "save") => "save result",
+        (Language::Spanish, "save") => "guardar resultado",
         (Language::English, "menu") => "menu",
         (Language::Spanish, "menu") => "menú",
         (Language::English, "return") => "return to menu",
         (Language::Spanish, "return") => "volver al menú",
         (Language::English, "about_copy") => {
-            "Phase one builds the experience, not its future content."
+            "Eight dilemmas about real engineering trade-offs map you onto five dimensions: craft, \
+             momentum, forensics, ritual, and collaboration — and from those onto one of five \
+             archetypes.\n\nThe result is a profile with practical next practices, not a verdict. \
+             It is keyboard-first, runs entirely in your terminal, and ships in English and Spanish \
+             (press l to switch)."
         }
         (Language::Spanish, "about_copy") => {
-            "La primera fase construye la experiencia, no su contenido futuro."
+            "Ocho dilemas sobre trade-offs reales de ingeniería te mapean en cinco dimensiones: \
+             criterio, impulso, forense, ritual y equipo — y de ahí a uno de cinco arquetipos.\n\n\
+             El resultado es un perfil con prácticas concretas para aplicar, no un veredicto. \
+             Funciona 100% con teclado, corre en tu terminal y está disponible en inglés y español \
+             (presiona l para cambiar)."
         }
-        (Language::English, "about_placeholder") => "[ABOUT PLACEHOLDER]",
-        (Language::Spanish, "about_placeholder") => "[ACERCA DE PLACEHOLDER]",
         (Language::Spanish, "you_are") => "TU RESULTADO...",
         (_, "you_are") => "YOU ARE...",
         (Language::English, "language") => "language",
         (Language::Spanish, "language") => "idioma",
+        (Language::English, "saved") => "saved →",
+        (Language::Spanish, "saved") => "guardado →",
+        (Language::English, "save_failed") => "could not write the result file",
+        (Language::Spanish, "save_failed") => "no se pudo escribir el archivo de resultado",
         _ => "[MISSING TRANSLATION]",
     }
 }

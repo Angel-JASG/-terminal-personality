@@ -1,5 +1,12 @@
 use super::{AnswerId, DimensionScore, Question, ResultSummary};
-use crate::content::{language::Language, profiles::profiles};
+use crate::content::{
+    language::Language,
+    profiles::profiles,
+    scoring::{
+        ARCHETYPE_RULES, DEFAULT_ARCHETYPE, DIMENSIONS, NORMALIZATION_DIVISOR, SCORE_MAX, SCORE_MIN,
+        dimension_label, insight_for,
+    },
+};
 use std::collections::{BTreeMap, HashMap};
 
 pub trait Scorer {
@@ -33,26 +40,36 @@ impl Scorer for PersonalityScorer {
                 }
             }
         }
-        let dimensions = ["craft", "momentum", "forensics", "ritual", "collaboration"];
-        let scores = dimensions
+        let ranked: Vec<(&str, u8)> = DIMENSIONS
             .iter()
-            .map(|dimension| DimensionScore {
-                label: dimension_label(self.language, dimension).into(),
-                value: (totals.get(*dimension).copied().unwrap_or_default() * 100 / 16)
-                    .clamp(8, 100) as u8,
+            .map(|dimension| {
+                let raw = totals.get(dimension.id).copied().unwrap_or_default();
+                let value = (raw * 100 / NORMALIZATION_DIVISOR).clamp(SCORE_MIN, SCORE_MAX) as u8;
+                (dimension.id, value)
             })
             .collect();
-        let winner = if totals.get("forensics").copied().unwrap_or_default() >= 8 {
-            "log-detective"
-        } else if totals.get("ritual").copied().unwrap_or_default() >= 8 {
-            "terminal-purist"
-        } else if totals.get("craft").copied().unwrap_or_default() >= 9 {
-            "rust-architect"
-        } else if totals.get("momentum").copied().unwrap_or_default() >= 9 {
-            "pragmatic-shipper"
-        } else {
-            "stack-shaman"
-        };
+        let scores = ranked
+            .iter()
+            .map(|(dimension, value)| DimensionScore {
+                label: dimension_label(self.language, dimension).into(),
+                value: *value,
+            })
+            .collect();
+        let mut strongest = ranked.clone();
+        strongest.sort_by_key(|(_, value)| std::cmp::Reverse(*value));
+        let recommendations: Vec<String> = strongest
+            .iter()
+            .take(2)
+            .filter_map(|(dimension, value)| insight_for(dimension, *value, self.language))
+            .map(String::from)
+            .collect();
+        let winner = ARCHETYPE_RULES
+            .iter()
+            .find(|rule| {
+                totals.get(rule.dimension).copied().unwrap_or_default() >= rule.min_score
+            })
+            .map(|rule| rule.id)
+            .unwrap_or(DEFAULT_ARCHETYPE);
         let profile = profiles(self.language == Language::Spanish)
             .into_iter()
             .find(|profile| profile.id == winner)
@@ -60,28 +77,9 @@ impl Scorer for PersonalityScorer {
         ResultSummary {
             archetype_name: profile.name,
             description: profile.description,
-            score_label: if self.language == Language::Spanish {
-                "perfil calculado".into()
-            } else {
-                "profile calculated".into()
-            },
             dimensions: scores,
+            recommendations,
         }
-    }
-}
-
-fn dimension_label(language: Language, dimension: &str) -> &'static str {
-    match (language, dimension) {
-        (Language::Spanish, "craft") => "Criterio",
-        (Language::Spanish, "momentum") => "Impulso",
-        (Language::Spanish, "forensics") => "Forense",
-        (Language::Spanish, "ritual") => "Ritual",
-        (Language::Spanish, "collaboration") => "Equipo",
-        (Language::English, "craft") => "Craft",
-        (Language::English, "momentum") => "Momentum",
-        (Language::English, "forensics") => "Forensics",
-        (Language::English, "ritual") => "Ritual",
-        _ => "Collaboration",
     }
 }
 
@@ -95,5 +93,15 @@ mod tests {
         }
         .calculate(&[], &HashMap::new());
         assert_eq!(result.archetype_name, "The Stack Shaman");
+        assert!(!result.recommendations.is_empty());
+    }
+
+    #[test]
+    fn all_five_dimensions_are_reported() {
+        let result = PersonalityScorer {
+            language: Language::English,
+        }
+        .calculate(&[], &HashMap::new());
+        assert_eq!(result.dimensions.len(), 5);
     }
 }

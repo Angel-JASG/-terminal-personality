@@ -8,6 +8,6 @@ pub struct DimensionScore {
 pub struct ResultSummary {
     pub archetype_name: String,
     pub description: String,
-    pub score_label: String,
     pub dimensions: Vec<DimensionScore>,
+    pub recommendations: Vec<String>,
 }

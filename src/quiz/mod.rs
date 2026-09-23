@@ -1,9 +1,11 @@
 mod answer;
+mod export;
 mod question;
 mod result;
 mod scoring;
 
 pub use answer::{Answer, AnswerId};
+pub use export::export_result;
 pub use question::Question;
 pub use result::{DimensionScore, ResultSummary};
 pub use scoring::{PersonalityScorer, Scorer};
