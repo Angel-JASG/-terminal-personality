@@ -19,12 +19,24 @@ impl Effects {
     pub fn begin(&mut self, _screen: Screen) {
         self.entry = Some(fx::fade_from_fg(Color::Rgb(19, 23, 32), 180));
     }
-    pub fn tick(&mut self, _elapsed: Duration) {}
+    pub fn is_active(&self) -> bool {
+        self.entry.is_some()
+    }
     pub fn apply(&mut self, buffer: &mut Buffer, area: Rect, elapsed: Duration) {
         if let Some(effect) = &mut self.entry
             && effect.process(elapsed.into(), buffer, area).is_none()
         {
             self.entry = None;
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_fresh_effect_set_is_active() {
+        assert!(Effects::new(Screen::Splash).is_active());
     }
 }

@@ -3,8 +3,8 @@ use crate::content::{
     language::Language,
     profiles::profiles,
     scoring::{
-        ARCHETYPE_RULES, DEFAULT_ARCHETYPE, DIMENSIONS, NORMALIZATION_DIVISOR, SCORE_MAX, SCORE_MIN,
-        dimension_label, insight_for,
+        ARCHETYPE_RULES, DEFAULT_ARCHETYPE, DIMENSIONS, NORMALIZATION_DIVISOR, SCORE_MAX,
+        SCORE_MIN, dimension_label, insight_for,
     },
 };
 use std::collections::{BTreeMap, HashMap};
@@ -55,7 +55,7 @@ impl Scorer for PersonalityScorer {
                 value: *value,
             })
             .collect();
-        let mut strongest = ranked.clone();
+        let mut strongest = ranked;
         strongest.sort_by_key(|(_, value)| std::cmp::Reverse(*value));
         let recommendations: Vec<String> = strongest
             .iter()
@@ -65,9 +65,7 @@ impl Scorer for PersonalityScorer {
             .collect();
         let winner = ARCHETYPE_RULES
             .iter()
-            .find(|rule| {
-                totals.get(rule.dimension).copied().unwrap_or_default() >= rule.min_score
-            })
+            .find(|rule| totals.get(rule.dimension).copied().unwrap_or_default() >= rule.min_score)
             .map(|rule| rule.id)
             .unwrap_or(DEFAULT_ARCHETYPE);
         let profile = profiles(self.language == Language::Spanish)

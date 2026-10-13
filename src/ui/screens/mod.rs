@@ -13,7 +13,7 @@ use crate::{
 };
 
 const MIN_WIDTH: u16 = 54;
-const MIN_HEIGHT: u16 = 18;
+const MIN_HEIGHT: u16 = 28;
 
 pub fn draw(frame: &mut Frame, app: &App) {
     frame.render_widget(
@@ -147,7 +147,6 @@ fn menu(frame: &mut Frame, app: &App) {
 fn about(frame: &mut Frame, app: &App) {
     let language = app.language();
     let area = centered(frame.area(), 68, 19);
-    let body = area.inner(Margin::new(2, 2));
     let text = Text::from(vec![
         Line::from(Span::styled(t(language, "title"), theme::title())),
         Line::from(""),
@@ -164,7 +163,6 @@ fn about(frame: &mut Frame, app: &App) {
             .wrap(Wrap { trim: true }),
         area,
     );
-    let _ = body;
 }
 
 fn test(frame: &mut Frame, app: &App) {
@@ -331,7 +329,7 @@ fn draw_too_small(frame: &mut Frame) {
     frame.render_widget(Clear, area);
     frame.render_widget(
         Paragraph::new(
-            "Terminal Personality needs at least 54 × 18 cells.\nResize the terminal to continue.",
+            "Terminal Personality needs at least 54 × 28 cells.\nResize the terminal to continue.",
         )
         .block(components::panel("more space required"))
         .style(theme::muted())

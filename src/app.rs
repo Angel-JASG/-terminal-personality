@@ -30,14 +30,17 @@ pub struct App {
     quiz: QuizState,
     result: Option<ResultSummary>,
     effects: Effects,
-    last_tick: Instant,
     notice: Option<SaveNotice>,
     quit: bool,
 }
 
 impl App {
+    #[cfg(test)]
     pub fn new() -> Self {
-        let language = Language::English;
+        Self::with_language(Language::English)
+    }
+
+    pub fn with_language(language: Language) -> Self {
         let questions = placeholder_questions(language);
         Self {
             screen: Screen::Splash,
@@ -47,7 +50,6 @@ impl App {
             questions,
             result: None,
             effects: Effects::new(Screen::Splash),
-            last_tick: Instant::now(),
             notice: None,
             quit: false,
         }
@@ -80,15 +82,19 @@ impl App {
     pub fn notice(&self) -> Option<&SaveNotice> {
         self.notice.as_ref()
     }
+    pub fn is_animating(&self) -> bool {
+        self.notice.is_some() || self.effects.is_active()
+    }
 
-    pub fn tick(&mut self) {
-        self.effects.tick(self.last_tick.elapsed());
+    /// Returns `true` when something changed and a redraw is required.
+    pub fn tick(&mut self) -> bool {
         if let Some(notice) = &self.notice
             && notice.expires <= Instant::now()
         {
             self.notice = None;
+            return true;
         }
-        self.last_tick = Instant::now();
+        false
     }
 
     pub fn handle(&mut self, action: Action) {
@@ -99,6 +105,12 @@ impl App {
         if action == Action::ToggleLanguage {
             self.language.toggle();
             self.questions = placeholder_questions(self.language);
+            if self.result.is_some() {
+                let scorer = PersonalityScorer {
+                    language: self.language,
+                };
+                self.result = Some(scorer.calculate(&self.questions, self.quiz.answers()));
+            }
             return;
         }
         match self.screen {
@@ -211,5 +223,21 @@ mod tests {
             "Viernes, 17:58. Producción devuelve 500. ¿Cuál es tu primer movimiento?"
         );
         assert_eq!(app.questions()[0].id, "friday");
+    }
+
+    #[test]
+    fn language_switch_relocalizes_an_existing_result() {
+        let mut app = App::new();
+        app.handle(Action::Confirm);
+        app.handle(Action::Confirm);
+        for _ in 0..app.questions().len() {
+            app.handle(Action::Confirm);
+        }
+        assert_eq!(app.screen(), Screen::Results);
+        let english = app.result().unwrap().archetype_name.clone();
+        app.handle(Action::ToggleLanguage);
+        let spanish = app.result().unwrap().archetype_name.clone();
+        assert_ne!(english, spanish);
+        assert_eq!(app.screen(), Screen::Results);
     }
 }

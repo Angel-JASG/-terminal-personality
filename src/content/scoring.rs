@@ -7,7 +7,11 @@ pub struct DimensionDef {
 }
 
 pub const DIMENSIONS: [DimensionDef; 5] = [
-    DimensionDef { id: "craft", english_label: "Craft", spanish_label: "Criterio" },
+    DimensionDef {
+        id: "craft",
+        english_label: "Craft",
+        spanish_label: "Criterio",
+    },
     DimensionDef {
         id: "momentum",
         english_label: "Momentum",
@@ -18,7 +22,11 @@ pub const DIMENSIONS: [DimensionDef; 5] = [
         english_label: "Forensics",
         spanish_label: "Forense",
     },
-    DimensionDef { id: "ritual", english_label: "Ritual", spanish_label: "Ritual" },
+    DimensionDef {
+        id: "ritual",
+        english_label: "Ritual",
+        spanish_label: "Ritual",
+    },
     DimensionDef {
         id: "collaboration",
         english_label: "Collaboration",
@@ -44,10 +52,26 @@ pub struct ArchetypeRule {
 }
 
 pub const ARCHETYPE_RULES: [ArchetypeRule; 4] = [
-    ArchetypeRule { id: "log-detective", dimension: "forensics", min_score: 8 },
-    ArchetypeRule { id: "terminal-purist", dimension: "ritual", min_score: 8 },
-    ArchetypeRule { id: "rust-architect", dimension: "craft", min_score: 9 },
-    ArchetypeRule { id: "pragmatic-shipper", dimension: "momentum", min_score: 9 },
+    ArchetypeRule {
+        id: "log-detective",
+        dimension: "forensics",
+        min_score: 8,
+    },
+    ArchetypeRule {
+        id: "terminal-purist",
+        dimension: "ritual",
+        min_score: 8,
+    },
+    ArchetypeRule {
+        id: "rust-architect",
+        dimension: "craft",
+        min_score: 9,
+    },
+    ArchetypeRule {
+        id: "pragmatic-shipper",
+        dimension: "momentum",
+        min_score: 9,
+    },
 ];
 
 pub const DEFAULT_ARCHETYPE: &str = "stack-shaman";

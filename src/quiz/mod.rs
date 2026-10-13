@@ -18,6 +18,7 @@ pub struct QuizState {
     selected: usize,
     answers: HashMap<String, AnswerId>,
     total: usize,
+    remembered: Vec<usize>,
 }
 
 impl QuizState {
@@ -27,6 +28,7 @@ impl QuizState {
             selected: 0,
             answers: HashMap::new(),
             total,
+            remembered: vec![0; total],
         }
     }
     pub fn current_index(&self) -> usize {
@@ -48,18 +50,32 @@ impl QuizState {
         self.answers.insert(question_id, answer);
     }
     pub fn next(&mut self) {
-        self.current += 1;
-        self.selected = 0;
+        self.remember_selection();
+        self.current = (self.current + 1).min(self.total.saturating_sub(1));
+        self.restore_selection();
     }
     pub fn previous(&mut self) {
-        self.current = self.current.saturating_sub(1);
-        self.selected = 0;
+        if self.current == 0 {
+            return;
+        }
+        self.remember_selection();
+        self.current -= 1;
+        self.restore_selection();
     }
     pub fn move_selection_up(&mut self) {
         self.selected = self.selected.saturating_sub(1);
     }
     pub fn move_selection_down(&mut self, answer_count: usize) {
         self.selected = (self.selected + 1).min(answer_count.saturating_sub(1));
+    }
+
+    fn remember_selection(&mut self) {
+        if let Some(slot) = self.remembered.get_mut(self.current) {
+            *slot = self.selected;
+        }
+    }
+    fn restore_selection(&mut self) {
+        self.selected = self.remembered.get(self.current).copied().unwrap_or(0);
     }
 }
 
@@ -74,5 +90,15 @@ mod tests {
         quiz.next();
         assert_eq!(quiz.current_index(), 1);
         assert_eq!(quiz.answers().len(), 1);
+    }
+
+    #[test]
+    fn navigating_back_restores_the_previous_selection() {
+        let mut quiz = QuizState::new(2);
+        quiz.move_selection_down(4);
+        quiz.next();
+        quiz.previous();
+        assert_eq!(quiz.current_index(), 0);
+        assert_eq!(quiz.selected_index(), 1);
     }
 }

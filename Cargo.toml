@@ -9,3 +9,11 @@ license = "MIT"
 crossterm = "0.29.0"
 ratatui = { version = "0.30.2", features = ["crossterm_0_29"] }
 tachyonfx = "0.25.2"
+
+[lints.clippy]
+all = { level = "deny", priority = 10 }
+perf = { level = "deny", priority = 9 }
+redundant_clone = { level = "deny", priority = 8 }
+
+[profile.release]
+strip = true

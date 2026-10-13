@@ -5,7 +5,7 @@ Single-crate Rust TUI (Ratatui + Crossterm + TachyonFX). Product intent and prin
 ## Commands
 
 ```bash
-cargo run          # launch the TUI (needs a terminal >= 54x18 cells)
+cargo run          # launch the TUI (needs a terminal >= 54x28 cells)
 cargo test         # all tests; they live inline as #[cfg(test)] modules
 cargo clippy       # keep clean
 ```
@@ -31,5 +31,5 @@ cargo clippy       # keep clean
 - **Scoring is config-driven.** `quiz/scoring.rs` only evaluates; the actual model lives in `src/content/scoring.rs`: the dimension catalog (craft, momentum, forensics, ritual, collaboration), the ordered archetype ladder (forensics ≥ 8 → log-detective, ritual ≥ 8 → terminal-purist, craft ≥ 9 → rust-architect, momentum ≥ 9 → pragmatic-shipper, else stack-shaman), the `NORMALIZATION_DIVISOR` (16) and `clamp(8, 100)` bounds, and per-dimension/per-level insights. Adding a dimension, archetype, or rebalancing question weights means editing this file and its `INSIGHTS` table (5 dimensions × 3 levels, bilingual). `scoring.rs` has a test asserting the default archetype and one that all five dimensions are reported; `content/scoring.rs` tests that every dimension/level has an insight.
 - **Use `Answer::scored(id, text, &[("dimension", weight)])`** for answers; the scoring interface takes the `values` map.
 - Keys: `↑/↓` **and** `j/k` navigate, `Enter` confirm, `Esc` back, `q` quit, `r` restart from results, `s` save result to `terminal-personality-result.md` in the cwd (shows a transient notice), `l` toggle language.
-- Terminal < 54×18 shows a "too small" notice (`ui/screens/mod.rs`); layout code assumes the minimum.
+- Terminal < 54×28 shows a "too small" notice (`ui/screens/mod.rs`); layout code assumes the minimum.
 - Content editorial rules (from `docs/content-research.md`): no answer is "wrong", no tool-war repeats, new questions must add a fresh pressure point.

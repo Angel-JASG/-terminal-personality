@@ -5,13 +5,10 @@ pub mod theme;
 
 use crate::app::App;
 use ratatui::Frame;
+use std::time::Duration;
 
-pub fn draw(frame: &mut Frame, app: &mut App) {
+pub fn draw(frame: &mut Frame, app: &mut App, delta: Duration) {
     screens::draw(frame, app);
     let area = frame.area();
-    app.effects_mut().apply(
-        frame.buffer_mut(),
-        area,
-        std::time::Duration::from_millis(50),
-    );
+    app.effects_mut().apply(frame.buffer_mut(), area, delta);
 }

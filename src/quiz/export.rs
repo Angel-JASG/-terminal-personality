@@ -1,4 +1,4 @@
-use std::{fs, io};
+use std::{fs, io, path::Path};
 
 use super::ResultSummary;
 use crate::content::language::Language;
@@ -23,8 +23,25 @@ pub fn export_result(language: Language, result: &ResultSummary) -> io::Result<S
     for recommendation in &result.recommendations {
         report.push_str(&format!("- {recommendation}\n"));
     }
-    fs::write(filename, report)?;
+    write_atomic(Path::new(filename), report.as_bytes())?;
     Ok(filename.into())
+}
+
+/// Writes via a sibling temp file then renames, so a crash never leaves a
+/// half-written report and a planted symlink is never followed.
+fn write_atomic(path: &Path, bytes: &[u8]) -> io::Result<()> {
+    if path
+        .symlink_metadata()
+        .is_ok_and(|meta| meta.file_type().is_symlink())
+    {
+        return Err(io::Error::new(
+            io::ErrorKind::PermissionDenied,
+            "refusing to overwrite a symlink",
+        ));
+    }
+    let tmp = path.with_extension("md.tmp");
+    fs::write(&tmp, bytes)?;
+    fs::rename(&tmp, path)
 }
 
 #[cfg(test)]
@@ -45,5 +62,26 @@ mod tests {
         assert!(contents.starts_with("# Terminal Personality"));
         assert!(contents.contains(&summary.archetype_name));
         fs::remove_file(&filename).ok();
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn export_refuses_to_overwrite_a_symlink() {
+        let target = "terminal-personality-result.md";
+        let link_target = "terminal-personality-result-link-target.md";
+        fs::write(link_target, "keep me").expect("seed target");
+        fs::remove_file(target).ok();
+        std::os::unix::fs::symlink(link_target, target).expect("plant symlink");
+
+        let scorer = PersonalityScorer {
+            language: Language::English,
+        };
+        let summary = scorer.calculate(&[], &HashMap::new());
+        let error = export_result(Language::English, &summary).expect_err("symlink is rejected");
+        assert_eq!(error.kind(), io::ErrorKind::PermissionDenied);
+        assert_eq!(fs::read_to_string(link_target).unwrap(), "keep me");
+
+        fs::remove_file(target).ok();
+        fs::remove_file(link_target).ok();
     }
 }

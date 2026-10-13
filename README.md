@@ -19,7 +19,17 @@ The application is designed to feel like a real CLI/TUI tool: it has an intro, m
 cargo run
 ```
 
-The app needs a terminal of at least 54 × 18 cells. Resize it if the compact-space notice appears.
+The app needs a terminal of at least 54 × 28 cells. Resize it if the compact-space notice appears.
+
+## Command-line options
+
+```bash
+terminal-personality --help      # usage and options
+terminal-personality --version   # print the version
+terminal-personality --lang es   # start in Spanish
+```
+
+Without options the app starts in English. See `--help` for the full list.
 
 ## Install
 
