@@ -4,7 +4,11 @@ All notable changes to this project are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). This project does not
 follow Semantic Versioning yet.
 
-## [0.2.0] - Unreleased
+## [Unreleased]
+
+The 0.2.0 release candidate is ready; publication and tagging are pending.
+
+## [0.2.0] - 2026-12-06
 
 ### Added
 
@@ -14,7 +18,7 @@ follow Semantic Versioning yet.
   `es*` locales start in Spanish.
 - Four new bilingual dilemmas: flaky tests, dependency risk, attention and
   one-line incident handovers. The catalog now has 12 questions × 4 answers.
-- A deterministic share code `TP-<ARCH>-<score>` shown in the TUI, the Markdown
+- A deterministic share code `TP-<ARCH>-<dominant>` shown in the TUI, the Markdown
   report and `--json`.
 - `CONTRIBUTING.md` and editorial rules for new content.
 

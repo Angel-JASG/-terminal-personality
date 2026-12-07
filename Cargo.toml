@@ -1,6 +1,6 @@
 [package]
 name = "terminal-personality"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2024"
 description = "A polished terminal personality experience for developers."
 license = "MIT"

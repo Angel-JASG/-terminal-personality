@@ -82,7 +82,7 @@ The interface ships in English and Spanish. Press `l` at any time to switch lang
 
 Results show a profile across the five dimensions, practical next practices to try, a share code, and can be saved to a Markdown report with `s`.
 
-Version 0.2.0 is in preparation: the code on `main` is the release candidate, the crates.io publication and the `v0.2.0` tag are still pending.
+Version 0.2.0 is in preparation: the code on `feat/public-release` is the release candidate (merge it into `main` before publishing), and the crates.io publication and `v0.2.0` tag are still pending.
 
 Content sources and editorial principles are documented in [docs/content-research.md](docs/content-research.md). To contribute, see [CONTRIBUTING.md](CONTRIBUTING.md); release steps are tracked in [docs/release-tracker.md](docs/release-tracker.md).
 
