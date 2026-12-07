@@ -4,6 +4,13 @@ version = "0.1.0"
 edition = "2024"
 description = "A polished terminal personality experience for developers."
 license = "MIT"
+repository = "https://github.com/Angel-JASG/terminal-personality.git"
+homepage = "https://github.com/Angel-JASG/terminal-personality"
+readme = "README.md"
+rust-version = "1.85"
+authors = ["Angel-JASG"]
+keywords = ["cli", "tui", "quiz", "ratatui", "personality-test"]
+categories = ["command-line-utilities"]
 
 [dependencies]
 crossterm = "0.29.0"
