@@ -36,8 +36,9 @@ OPTIONS:
         --list-questions
                         List questions as JSON (requires --json)
         --answers <a=b,...>
-                        Answer by id (requires --json)
+                        Answer by id (requires --json or --save)
         --json          Emit machine-readable output
+        --save <path>   Save the Markdown report (with --answers)
 
 Press Enter to begin, arrows or j/k to navigate, l to switch language, q to quit.";
 

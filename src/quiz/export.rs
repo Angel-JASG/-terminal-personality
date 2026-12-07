@@ -1,4 +1,8 @@
-use std::{fs, io, path::Path};
+use std::{
+    fs,
+    io::{self, Write},
+    path::Path,
+};
 
 use super::ResultSummary;
 use crate::content::language::Language;
@@ -11,7 +15,11 @@ pub fn export_result(language: Language, result: &ResultSummary) -> io::Result<S
     )
 }
 
-fn export_result_to(path: &Path, language: Language, result: &ResultSummary) -> io::Result<String> {
+pub(crate) fn export_result_to(
+    path: &Path,
+    language: Language,
+    result: &ResultSummary,
+) -> io::Result<String> {
     let (you_are, dimensions_title, practices_title) = match language {
         Language::English => ("YOU ARE...", "Dimensions", "Practices to try"),
         Language::Spanish => ("TU RESULTADO...", "Dimensiones", "Prácticas a probar"),
@@ -35,7 +43,9 @@ fn export_result_to(path: &Path, language: Language, result: &ResultSummary) -> 
 }
 
 /// Writes via a sibling temp file then renames, so a crash never leaves a
-/// half-written report and a planted symlink is never followed.
+/// half-written report. `create_new` makes the temp open exclusive: an existing
+/// regular file, symlink or hardlink at that name fails instead of being
+/// truncated or followed.
 fn write_atomic(path: &Path, bytes: &[u8]) -> io::Result<()> {
     if path
         .symlink_metadata()
@@ -47,7 +57,20 @@ fn write_atomic(path: &Path, bytes: &[u8]) -> io::Result<()> {
         ));
     }
     let tmp = path.with_extension("md.tmp");
-    fs::write(&tmp, bytes)?;
+    if tmp
+        .symlink_metadata()
+        .is_ok_and(|meta| meta.file_type().is_symlink())
+    {
+        return Err(io::Error::new(
+            io::ErrorKind::PermissionDenied,
+            "refusing to write through a symlinked temp file",
+        ));
+    }
+    let mut file = fs::OpenOptions::new()
+        .write(true)
+        .create_new(true)
+        .open(&tmp)?;
+    file.write_all(bytes)?;
     fs::rename(&tmp, path)
 }
 
@@ -93,5 +116,46 @@ mod tests {
 
         fs::remove_file(target).ok();
         fs::remove_file(link_target).ok();
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn export_refuses_a_symlinked_temp_file() {
+        let target = "terminal-personality-result-temp-link.md";
+        let tmp = "terminal-personality-result-temp-link.md.tmp";
+        let link_target = "terminal-personality-result-temp-target.md";
+        fs::write(link_target, "keep me").expect("seed target");
+        fs::remove_file(tmp).ok();
+        std::os::unix::fs::symlink(link_target, tmp).expect("plant symlink");
+
+        let scorer = PersonalityScorer {
+            language: Language::English,
+        };
+        let summary = scorer.calculate(&[], &HashMap::new());
+        let error = export_result_to(Path::new(target), Language::English, &summary)
+            .expect_err("symlinked temp file is rejected");
+        assert_eq!(error.kind(), io::ErrorKind::PermissionDenied);
+        assert_eq!(fs::read_to_string(link_target).unwrap(), "keep me");
+
+        fs::remove_file(tmp).ok();
+        fs::remove_file(link_target).ok();
+    }
+
+    #[test]
+    fn export_refuses_an_existing_temp_file() {
+        let target = "terminal-personality-result-existing-temp.md";
+        let tmp = "terminal-personality-result-existing-temp.md.tmp";
+        fs::write(tmp, "keep me").expect("seed temp file");
+
+        let scorer = PersonalityScorer {
+            language: Language::English,
+        };
+        let summary = scorer.calculate(&[], &HashMap::new());
+        let error = export_result_to(Path::new(target), Language::English, &summary)
+            .expect_err("existing temp file is rejected");
+        assert_eq!(error.kind(), io::ErrorKind::AlreadyExists);
+        assert_eq!(fs::read_to_string(tmp).unwrap(), "keep me");
+
+        fs::remove_file(tmp).ok();
     }
 }

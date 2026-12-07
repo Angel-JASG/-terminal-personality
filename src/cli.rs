@@ -3,13 +3,14 @@ use std::{
     error::Error,
     fmt,
     io::{self, Write},
+    path::Path,
 };
 
 use serde_json::{Value, json};
 
 use crate::{
     content::{language::Language, questions::placeholder_questions, scoring::archetype_code},
-    quiz::{AnswerId, PersonalityScorer, ResultSummary, Scorer},
+    quiz::{AnswerId, PersonalityScorer, ResultSummary, Scorer, export_result_to},
 };
 
 #[derive(Debug)]
@@ -38,6 +39,7 @@ pub enum HeadlessCommand {
         language: Language,
         spec: String,
         json: bool,
+        save: Option<String>,
     },
 }
 
@@ -49,6 +51,7 @@ where
     let mut list = false;
     let mut json = false;
     let mut spec = None;
+    let mut save = None;
     let mut args = args.into_iter();
 
     while let Some(arg) = args.next() {
@@ -78,6 +81,26 @@ where
                     CliError("--answers needs a value like friday=rollback".into())
                 })?);
             }
+            "--save" => {
+                if save.is_some() {
+                    return Err(CliError("--save given more than once. Try --help.".into()));
+                }
+                let value = args
+                    .next()
+                    .ok_or_else(|| CliError("--save needs a path".into()))?;
+                if value.starts_with('-') {
+                    return Err(CliError(
+                        "--save needs a path; use --save=<path> for paths starting with '-'".into(),
+                    ));
+                }
+                save = Some(value);
+            }
+            option if option.starts_with("--save=") => {
+                if save.is_some() {
+                    return Err(CliError("--save given more than once. Try --help.".into()));
+                }
+                save = Some(option.trim_start_matches("--save=").into());
+            }
             other => {
                 return Err(CliError(format!(
                     "unknown argument '{}'. Try --help.",
@@ -92,6 +115,9 @@ where
             "--list-questions and --answers cannot be combined. Try --help.".into(),
         ));
     }
+    if save.is_some() && spec.is_none() {
+        return Err(CliError("--save requires --answers. Try --help.".into()));
+    }
     if list {
         if !json {
             return Err(CliError(
@@ -101,18 +127,21 @@ where
         return Ok(Command::Headless(HeadlessCommand::ListQuestions(language)));
     }
     if let Some(spec) = spec {
-        if !json {
-            return Err(CliError("--answers requires --json. Try --help.".into()));
+        if !json && save.is_none() {
+            return Err(CliError(
+                "--answers requires --json or --save. Try --help.".into(),
+            ));
         }
         return Ok(Command::Headless(HeadlessCommand::Answer {
             language,
             spec,
             json,
+            save,
         }));
     }
-    if json {
+    if json || save.is_some() {
         return Err(CliError(
-            "--json requires --list-questions or --answers. Try --help.".into(),
+            "--json and --save require --list-questions or --answers. Try --help.".into(),
         ));
     }
     Ok(Command::Tui(language))
@@ -120,17 +149,42 @@ where
 
 /// Runs without touching the terminal, so pipes and redirection work.
 pub fn run_headless(command: HeadlessCommand) -> Result<(), CliError> {
-    let value = match command {
-        HeadlessCommand::ListQuestions(language) => questions_json(language),
-        HeadlessCommand::Answer { language, spec, .. } => {
+    let (value, saved, json) = match command {
+        HeadlessCommand::ListQuestions(language) => (questions_json(language), None, true),
+        HeadlessCommand::Answer {
+            language,
+            spec,
+            json,
+            save,
+        } => {
             let questions = placeholder_questions(language);
             let selected = parse_answers(&spec, &questions)?;
             let result = PersonalityScorer { language }.calculate(&questions, &selected);
-            result_json(&result)
+            let saved = match save {
+                Some(target) => {
+                    let path = Path::new(&target);
+                    Some(export_result_to(path, language, &result).map_err(|error| {
+                        CliError(format!(
+                            "cannot save result to '{}': {error}",
+                            target.escape_debug()
+                        ))
+                    })?)
+                }
+                None => None,
+            };
+            (result_json(&result), saved, json)
         }
     };
     let mut stdout = io::stdout().lock();
-    writeln!(stdout, "{value}").map_err(|error| CliError(format!("cannot write output: {error}")))
+    if json {
+        writeln!(stdout, "{value}")
+            .map_err(|error| CliError(format!("cannot write output: {error}")))
+    } else if let Some(target) = saved {
+        writeln!(stdout, "{}", target.escape_debug())
+            .map_err(|error| CliError(format!("cannot write output: {error}")))
+    } else {
+        Ok(())
+    }
 }
 
 fn parse_answers(
@@ -365,5 +419,74 @@ mod tests {
             "{code} does not match any dimension value"
         );
         assert_eq!(code, result_code(&spanish));
+    }
+
+    #[test]
+    fn save_reuses_the_atomic_writer() {
+        let path = std::env::temp_dir().join(format!("tp-cli-save-{}.md", std::process::id()));
+        let target = path.to_string_lossy().into_owned();
+        let command = HeadlessCommand::Answer {
+            language: Language::English,
+            spec: "friday=rollback".into(),
+            json: false,
+            save: Some(target),
+        };
+        run_headless(command).unwrap();
+        let contents = std::fs::read_to_string(&path).unwrap();
+        assert!(contents.starts_with("# Terminal Personality"));
+        std::fs::remove_file(&path).ok();
+    }
+
+    #[test]
+    fn save_parsing_requires_a_path_and_answers() {
+        assert!(parse(args(&["--answers", "friday=rollback", "--save"])).is_err());
+        assert!(parse(args(&["--save", "out.md"])).is_err());
+        assert!(parse(args(&["--answers", "friday=rollback", "--save", "--json"])).is_err());
+    }
+
+    #[test]
+    fn save_accepts_the_equals_form_and_json_together() {
+        let command = parse(args(&[
+            "--answers",
+            "friday=rollback",
+            "--save=out.md",
+            "--json",
+        ]))
+        .unwrap();
+        assert!(matches!(
+            command,
+            Command::Headless(HeadlessCommand::Answer {
+                json: true,
+                save: Some(path),
+                ..
+            }) if path == "out.md"
+        ));
+    }
+
+    #[test]
+    fn save_reports_write_errors_without_panicking() {
+        let command = HeadlessCommand::Answer {
+            language: Language::English,
+            spec: "friday=rollback".into(),
+            json: false,
+            save: Some("/proc/nope/report.md".into()),
+        };
+        assert!(run_headless(command).is_err());
+    }
+
+    #[test]
+    fn saved_markdown_follows_the_language() {
+        let path = std::env::temp_dir().join(format!("tp-cli-save-es-{}.md", std::process::id()));
+        let target = path.to_string_lossy().into_owned();
+        let command = HeadlessCommand::Answer {
+            language: Language::Spanish,
+            spec: "friday=rollback".into(),
+            json: false,
+            save: Some(target),
+        };
+        run_headless(command).unwrap();
+        let contents = std::fs::read_to_string(&path).unwrap();
+        assert!(contents.contains("TU RESULTADO..."));
+        std::fs::remove_file(&path).ok();
     }
 }

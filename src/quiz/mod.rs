@@ -6,6 +6,7 @@ mod scoring;
 
 pub use answer::{Answer, AnswerId};
 pub use export::export_result;
+pub(crate) use export::export_result_to;
 pub use question::Question;
 pub use result::{DimensionScore, ResultSummary};
 pub use scoring::{PersonalityScorer, Scorer};
