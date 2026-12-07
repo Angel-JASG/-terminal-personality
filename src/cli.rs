@@ -422,6 +422,17 @@ mod tests {
     }
 
     #[test]
+    fn code_with_no_answers_uses_zero() {
+        use std::collections::HashMap;
+
+        let result = PersonalityScorer {
+            language: Language::English,
+        }
+        .calculate(&[], &HashMap::new());
+        assert_eq!(result_code(&result), "TP-SHA-0");
+    }
+
+    #[test]
     fn save_reuses_the_atomic_writer() {
         let path = std::env::temp_dir().join(format!("tp-cli-save-{}.md", std::process::id()));
         let target = path.to_string_lossy().into_owned();

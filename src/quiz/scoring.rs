@@ -1,10 +1,13 @@
+//! La normalización por el máximo alcanzable afecta a la presentación: el
+//! arquetipo no cambia porque `ARCHETYPE_RULES` sigue comparando sumas crudas,
+//! pero el orden de las recomendaciones usa los valores normalizados.
+
 use super::{AnswerId, DimensionScore, Question, ResultSummary};
 use crate::content::{
     language::Language,
     profiles::{ProfileDefinition, profiles},
     scoring::{
-        ARCHETYPE_RULES, DEFAULT_ARCHETYPE, DIMENSIONS, NORMALIZATION_DIVISOR, SCORE_MAX,
-        SCORE_MIN, dimension_label, insight_for,
+        ARCHETYPE_RULES, DEFAULT_ARCHETYPE, DIMENSIONS, SCORE_MAX, dimension_label, insight_for,
     },
 };
 use std::collections::{BTreeMap, HashMap};
@@ -18,6 +21,21 @@ pub trait Scorer {
 }
 pub struct PersonalityScorer {
     pub language: Language,
+}
+
+/// Suma del mayor peso que cada pregunta puede dar a una dimensión.
+fn max_for(questions: &[Question], dimension: &str) -> i32 {
+    questions
+        .iter()
+        .filter_map(|question| {
+            question
+                .answers
+                .iter()
+                .filter_map(|answer| answer.scoring.values.get(dimension))
+                .max()
+                .copied()
+        })
+        .sum()
 }
 
 impl Scorer for PersonalityScorer {
@@ -44,7 +62,12 @@ impl Scorer for PersonalityScorer {
             .iter()
             .map(|dimension| {
                 let raw = totals.get(dimension.id).copied().unwrap_or_default();
-                let value = (raw * 100 / NORMALIZATION_DIVISOR).clamp(SCORE_MIN, SCORE_MAX) as u8;
+                let maximum = max_for(questions, dimension.id);
+                let value = if maximum > 0 {
+                    (raw.saturating_mul(100) / maximum).clamp(0, SCORE_MAX) as u8
+                } else {
+                    0
+                };
                 (dimension.id, value)
             })
             .collect();
@@ -110,5 +133,70 @@ mod tests {
         }
         .calculate(&[], &HashMap::new());
         assert_eq!(result.dimensions.len(), 5);
+    }
+
+    #[test]
+    fn no_answers_reports_zero_for_every_dimension() {
+        let result = PersonalityScorer {
+            language: Language::English,
+        }
+        .calculate(&[], &HashMap::new());
+        assert!(
+            result
+                .dimensions
+                .iter()
+                .all(|dimension| dimension.value == 0)
+        );
+    }
+
+    #[test]
+    fn full_momentum_reaches_one_hundred() {
+        use crate::content::questions::questions;
+
+        let spec = "friday=hotfix,warning=suppress,editor=default,mystery=comment,\
+                    abstraction=duplicate,review=rename,ai=ship,docs=ticket";
+        let selected: HashMap<String, AnswerId> = spec
+            .split(',')
+            .map(|token| {
+                let (question, answer) = token.split_once('=').unwrap();
+                (question.into(), AnswerId(answer.into()))
+            })
+            .collect();
+        let questions = questions(Language::English);
+        let result = PersonalityScorer {
+            language: Language::English,
+        }
+        .calculate(&questions, &selected);
+        let momentum = result
+            .dimensions
+            .iter()
+            .find(|dimension| dimension.id == "momentum")
+            .unwrap();
+        assert_eq!(momentum.value, 100);
+    }
+
+    #[test]
+    fn half_of_the_momentum_is_fifty() {
+        use crate::content::questions::questions;
+
+        let selected: HashMap<String, AnswerId> = [
+            ("friday".into(), AnswerId("hotfix".into())),
+            ("warning".into(), AnswerId("suppress".into())),
+            ("editor".into(), AnswerId("default".into())),
+            ("docs".into(), AnswerId("ticket".into())),
+        ]
+        .into_iter()
+        .collect();
+        let questions = questions(Language::English);
+        let result = PersonalityScorer {
+            language: Language::English,
+        }
+        .calculate(&questions, &selected);
+        let momentum = result
+            .dimensions
+            .iter()
+            .find(|dimension| dimension.id == "momentum")
+            .unwrap();
+        assert_eq!(momentum.value, 50);
     }
 }

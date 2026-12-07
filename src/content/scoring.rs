@@ -93,8 +93,6 @@ pub fn archetype_code(id: &str) -> &'static str {
     }
 }
 
-pub const NORMALIZATION_DIVISOR: i32 = 16;
-pub const SCORE_MIN: i32 = 8;
 pub const SCORE_MAX: i32 = 100;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
