@@ -2,6 +2,10 @@
 
 Terminal Personality is a keyboard-first terminal experience for a satirical developer personality test. It turns recurring engineering dilemmas into a playful, reproducible result.
 
+## Demo
+
+![Terminal Personality demo](demo/demo.gif)
+
 ## Objective
 
 The application is designed to feel like a real CLI/TUI tool: it has an intro, menu, a researched question set, progress, back navigation, cancellation, restart, responsive layouts, and scored archetype results.
