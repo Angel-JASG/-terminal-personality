@@ -45,11 +45,11 @@ the CLI), and Markdown export content.
 
 ## Pending human steps
 
-1. Record `demo/demo.gif` with `vhs demo/demo.tape` and commit the demo.
-2. Merge `feat/public-release` into `main`: `install.sh` installs
+1. Merge `feat/public-release` into `main`: `install.sh` installs
    `--branch main`, so publishing from the feature branch would ship 0.1.0.
-3. Push and create/push the annotated tag `v0.2.0`.
-4. Publish to crates.io with your own token (`cargo publish --dry-run` first).
-5. Create `packaging/PKGBUILD` (Fase 8) and publish it to the AUR with your own
-   account.
-6. No CI/CD is configured: verification stays local.
+2. Push and create/push the annotated tag `v0.2.0`. `packaging/PKGBUILD`
+   currently uses `sha256sums=('SKIP')` because the tag does not exist yet:
+   replace it with the real sha256 of the tag tarball before uploading to AUR.
+3. Publish to crates.io with your own token (`cargo publish --dry-run` first).
+4. Publish `packaging/PKGBUILD` to the AUR with your own account.
+5. No CI/CD is configured: verification stays local.

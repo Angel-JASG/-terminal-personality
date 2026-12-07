@@ -13,6 +13,16 @@ Set Framerate 30
 Set TypingSpeed 80ms
 Set Theme "Catppuccin Mocha"
 
+# El GIF incluido se grabó con el tape anterior; este bloque evita capturar
+# logs de Cargo si se vuelve a grabar desde un checkout sin compilar.
+# Compila primero para que el primer frame no sean logs de Cargo.
+Type "cargo build"
+Enter
+Sleep 10s
+Type "clear"
+Enter
+Sleep 1s
+
 # Arranca la aplicación desde la raíz del repo.
 Type "cargo run"
 Enter
@@ -52,6 +62,6 @@ Sleep 3s
 
 # Resultado: s guarda el informe Markdown; q sale.
 Type "s"
-Sleep 2s
+Sleep 4s
 Type "q"
 Sleep 1s
