@@ -29,14 +29,29 @@ terminal-personality --version   # print the version
 terminal-personality --lang es   # start in Spanish
 ```
 
-Without options the app starts in English. See `--help` for the full list.
+Without `--lang` the app follows `LC_ALL`, `LC_MESSAGES`, `LANG`, then English.
+See `--help` for the full list.
+
+Headless mode needs no TTY:
+
+```bash
+terminal-personality --list-questions --json | jq '.[0].id'
+terminal-personality --answers "friday=rollback,warning=fix" --json | jq .code
+terminal-personality --answers "friday=rollback" --save result.md
+```
 
 ## Install
 
-With Rust and Cargo installed, install the latest version from `git.alpyr.net` with:
+With Rust and Cargo installed, install from GitHub with:
 
 ```bash
-curl -fsSL https://git.alpyr.net/Angel-JASG/terminal-personality/raw/branch/main/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/Angel-JASG/terminal-personality/main/install.sh | sh
+```
+
+Once the crate is published on crates.io, you can also use:
+
+```bash
+cargo install terminal-personality --locked
 ```
 
 Then launch it with:
@@ -63,11 +78,13 @@ The installer invokes `cargo install` against the public repository, so it build
 
 The current version includes twelve Spanish/English dilemmas about production incidents, warnings, editor setup, mystery code, abstraction, reviews, AI, documentation, flaky tests, dependency risk, attention, and incident handovers. Five archetypes are scored across craft, momentum, forensics, ritual, and collaboration. The content models, scoring interface, effects layer, input map, UI theme, and navigation state remain separated for further expansion.
 
-The interface ships in English and Spanish. Press `l` at any time to switch language; the future content layer can follow the same localized-data pattern.
+The interface ships in English and Spanish. Press `l` at any time to switch language, or set `--lang`/your system locale before starting.
 
-Results show a profile across the five dimensions, practical next practices to try, and can be saved to a Markdown report with `s`.
+Results show a profile across the five dimensions, practical next practices to try, a share code, and can be saved to a Markdown report with `s`.
 
-Content sources and editorial principles are documented in [docs/content-research.md](docs/content-research.md).
+Version 0.2.0 is in preparation: the code on `main` is the release candidate, the crates.io publication and the `v0.2.0` tag are still pending.
+
+Content sources and editorial principles are documented in [docs/content-research.md](docs/content-research.md). To contribute, see [CONTRIBUTING.md](CONTRIBUTING.md); release steps are tracked in [docs/release-tracker.md](docs/release-tracker.md).
 
 ## License
 
