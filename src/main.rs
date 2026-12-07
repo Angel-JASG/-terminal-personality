@@ -1,4 +1,5 @@
 mod app;
+mod cli;
 mod content;
 mod effects;
 mod input;
@@ -8,7 +9,7 @@ mod utils;
 
 use std::{
     error::Error,
-    io,
+    io, process,
     time::{Duration, Instant},
 };
 
@@ -20,7 +21,7 @@ use crossterm::{
 };
 use ratatui::{Terminal, backend::CrosstermBackend};
 
-use crate::{app::App, content::language::Language, input::Input};
+use crate::{app::App, cli::Command, content::language::Language, input::Input};
 
 const HELP: &str = "\
 terminal-personality — a satirical personality test for developers
@@ -32,14 +33,46 @@ OPTIONS:
     -h, --help          Print this help and exit
     -V, --version       Print the version and exit
         --lang <en|es>  Start in English or Spanish (default: en)
+        --list-questions
+                        List questions as JSON (requires --json)
+        --answers <a=b,...>
+                        Answer by id (requires --json)
+        --json          Emit machine-readable output
 
 Press Enter to begin, arrows or j/k to navigate, l to switch language, q to quit.";
 
 fn main() -> Result<(), Box<dyn Error>> {
-    let Some(language) = parse_language()? else {
-        return Ok(());
+    let arguments = std::env::args_os()
+        .skip(1)
+        .map(|arg| arg.to_string_lossy().into_owned());
+    let command = match cli::parse(arguments) {
+        Ok(command) => command,
+        Err(error) => {
+            eprintln!("error: {error}");
+            process::exit(2);
+        }
     };
+    match command {
+        Command::Help => {
+            println!("{HELP}");
+            Ok(())
+        }
+        Command::Version => {
+            println!("terminal-personality {}", env!("CARGO_PKG_VERSION"));
+            Ok(())
+        }
+        Command::Headless(command) => match cli::run_headless(command) {
+            Ok(()) => Ok(()),
+            Err(error) => {
+                eprintln!("error: {error}");
+                process::exit(2);
+            }
+        },
+        Command::Tui(language) => run_tui(language),
+    }
+}
 
+fn run_tui(language: Language) -> Result<(), Box<dyn Error>> {
     install_panic_hook();
     let mut terminal = TerminalSession::start()?;
     let mut app = App::with_language(language);
@@ -78,38 +111,6 @@ fn main() -> Result<(), Box<dyn Error>> {
     }
 
     Ok(())
-}
-
-fn parse_language() -> Result<Option<Language>, Box<dyn Error>> {
-    let mut args = std::env::args().skip(1);
-    let mut language = Language::English;
-    while let Some(arg) = args.next() {
-        match arg.as_str() {
-            "-h" | "--help" => {
-                println!("{HELP}");
-                return Ok(None);
-            }
-            "-V" | "--version" => {
-                println!("terminal-personality {}", env!("CARGO_PKG_VERSION"));
-                return Ok(None);
-            }
-            "--lang" => {
-                let value = args
-                    .next()
-                    .ok_or_else(|| invalid("--lang needs a value: en or es"))?;
-                language = Language::from_code(&value)
-                    .ok_or_else(|| invalid(format!("unknown language '{value}': use en or es")))?;
-            }
-            other => {
-                return Err(invalid(format!("unknown argument '{other}'. Try --help.")).into());
-            }
-        }
-    }
-    Ok(Some(language))
-}
-
-fn invalid(message: impl Into<String>) -> io::Error {
-    io::Error::new(io::ErrorKind::InvalidInput, message.into())
 }
 
 fn install_panic_hook() {

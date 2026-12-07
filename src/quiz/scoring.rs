@@ -1,7 +1,7 @@
 use super::{AnswerId, DimensionScore, Question, ResultSummary};
 use crate::content::{
     language::Language,
-    profiles::profiles,
+    profiles::{ProfileDefinition, profiles},
     scoring::{
         ARCHETYPE_RULES, DEFAULT_ARCHETYPE, DIMENSIONS, NORMALIZATION_DIVISOR, SCORE_MAX,
         SCORE_MIN, dimension_label, insight_for,
@@ -51,6 +51,7 @@ impl Scorer for PersonalityScorer {
         let scores = ranked
             .iter()
             .map(|(dimension, value)| DimensionScore {
+                id: (*dimension).into(),
                 label: dimension_label(self.language, dimension).into(),
                 value: *value,
             })
@@ -71,8 +72,13 @@ impl Scorer for PersonalityScorer {
         let profile = profiles(self.language == Language::Spanish)
             .into_iter()
             .find(|profile| profile.id == winner)
-            .expect("internal profile catalog is complete");
+            .unwrap_or_else(|| ProfileDefinition {
+                id: winner.into(),
+                name: winner.into(),
+                description: String::new(),
+            });
         ResultSummary {
+            archetype_id: winner.into(),
             archetype_name: profile.name,
             description: profile.description,
             dimensions: scores,

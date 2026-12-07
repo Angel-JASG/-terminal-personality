@@ -76,6 +76,17 @@ pub const ARCHETYPE_RULES: [ArchetypeRule; 4] = [
 
 pub const DEFAULT_ARCHETYPE: &str = "stack-shaman";
 
+/// Código corto y estable por arquetipo; no depende del idioma.
+pub fn archetype_code(id: &str) -> &'static str {
+    match id {
+        "terminal-purist" => "PUR",
+        "rust-architect" => "ARC",
+        "log-detective" => "LOG",
+        "pragmatic-shipper" => "SHP",
+        _ => "SHA",
+    }
+}
+
 pub const NORMALIZATION_DIVISOR: i32 = 16;
 pub const SCORE_MIN: i32 = 8;
 pub const SCORE_MAX: i32 = 100;
@@ -220,6 +231,22 @@ mod tests {
                 assert!(found, "missing insight for {} @ {:?}", dimension.id, level);
             }
         }
+    }
+
+    #[test]
+    fn every_archetype_has_a_distinct_code() {
+        let ids = [
+            "terminal-purist",
+            "rust-architect",
+            "log-detective",
+            "stack-shaman",
+            "pragmatic-shipper",
+        ];
+        let mut codes = std::collections::BTreeSet::new();
+        for id in ids {
+            assert!(codes.insert(archetype_code(id)), "duplicate code for {id}");
+        }
+        assert_eq!(archetype_code("unknown"), "SHA");
     }
 
     #[test]
