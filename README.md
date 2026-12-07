@@ -61,7 +61,7 @@ The installer invokes `cargo install` against the public repository, so it build
 
 ## Current status
 
-The current version includes ten Spanish/English dilemmas about production incidents, warnings, editor setup, mystery code, abstraction, reviews, AI, documentation, flaky tests, and dependency risk. Five archetypes are scored across craft, momentum, forensics, ritual, and collaboration. The content models, scoring interface, effects layer, input map, UI theme, and navigation state remain separated for further expansion.
+The current version includes twelve Spanish/English dilemmas about production incidents, warnings, editor setup, mystery code, abstraction, reviews, AI, documentation, flaky tests, dependency risk, attention, and incident handovers. Five archetypes are scored across craft, momentum, forensics, ritual, and collaboration. The content models, scoring interface, effects layer, input map, UI theme, and navigation state remain separated for further expansion.
 
 The interface ships in English and Spanish. Press `l` at any time to switch language; the future content layer can follow the same localized-data pattern.
 

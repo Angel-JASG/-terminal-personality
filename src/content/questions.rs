@@ -465,6 +465,98 @@ pub fn questions(language: Language) -> Vec<Question> {
                 ),
             ],
         ),
+        q(
+            "attention",
+            localized(
+                language,
+                "Deep work is interrupted by a meeting that could have been a message.",
+                "El trabajo concentrado se corta con una reunión que pudo ser un mensaje.",
+            ),
+            vec![
+                a(
+                    "focus",
+                    localized(
+                        language,
+                        "Protect the block and propose an async summary afterwards.",
+                        "Protejo el bloque y propongo un resumen asíncrono después.",
+                    ),
+                    &[("momentum", 3), ("ritual", 1)],
+                ),
+                a(
+                    "attend",
+                    localized(
+                        language,
+                        "Attend and take notes so nobody repeats the question.",
+                        "Asisto y tomo notas para que nadie repita la pregunta.",
+                    ),
+                    &[("collaboration", 4)],
+                ),
+                a(
+                    "agenda",
+                    localized(
+                        language,
+                        "Ask for the agenda first and decide if your presence changes it.",
+                        "Pido el orden del día antes y decido si mi presencia lo cambia.",
+                    ),
+                    &[("forensics", 3), ("momentum", 1)],
+                ),
+                a(
+                    "unblock",
+                    localized(
+                        language,
+                        "Join because it unblocks a decision, then return to the work.",
+                        "Me uno porque desbloquea una decisión y luego vuelvo al trabajo.",
+                    ),
+                    &[("collaboration", 2), ("momentum", 2)],
+                ),
+            ],
+        ),
+        q(
+            "handoff",
+            localized(
+                language,
+                "An incident arrives with a one-line handover note and no owner online.",
+                "Llega un incidente con una nota de traspaso de una línea y sin nadie disponible del equipo dueño.",
+            ),
+            vec![
+                a(
+                    "trust",
+                    localized(
+                        language,
+                        "Trust the note and act on it immediately.",
+                        "Confío en la nota y actúo de inmediato.",
+                    ),
+                    &[("momentum", 4)],
+                ),
+                a(
+                    "verify",
+                    localized(
+                        language,
+                        "Contrast the note with the live system before acting.",
+                        "Contrasto la nota con el sistema en vivo antes de actuar.",
+                    ),
+                    &[("forensics", 4)],
+                ),
+                a(
+                    "wake",
+                    localized(
+                        language,
+                        "Wake the author and ask what the line meant.",
+                        "Despierto a quien la escribió y pregunto qué quiso decir.",
+                    ),
+                    &[("collaboration", 4)],
+                ),
+                a(
+                    "format",
+                    localized(
+                        language,
+                        "Keep the note and add one line about what was already ruled out.",
+                        "La conservo y añado una línea sobre lo que ya se descartó.",
+                    ),
+                    &[("ritual", 3), ("craft", 1)],
+                ),
+            ],
+        ),
     ]
 }
 
@@ -486,6 +578,15 @@ fn localized(language: Language, english: &'static str, spanish: &'static str) -
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn catalog_has_twelve_four_answer_questions() {
+        for language in [Language::English, Language::Spanish] {
+            let catalog = questions(language);
+            assert_eq!(catalog.len(), 12);
+            assert!(catalog.iter().all(|question| question.answers.len() == 4));
+        }
+    }
 
     #[test]
     fn both_languages_have_parallel_questions() {

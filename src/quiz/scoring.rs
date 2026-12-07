@@ -187,6 +187,19 @@ mod tests {
     }
 
     #[test]
+    fn craft_leading_answers_produce_a_distinct_archetype() {
+        let catalog = questions(Language::English);
+        let spec = "friday=rollback,warning=fix,editor=default,mystery=rewrite,\
+                    abstraction=extract,review=context,ai=pair,docs=write,\
+                    flaky=rewrite,cve=fork,attention=focus,handoff=format";
+        let result = PersonalityScorer {
+            language: Language::English,
+        }
+        .calculate(&catalog, &select(spec));
+        assert!(result.code.starts_with("TP-ARC-"), "{}", result.code);
+    }
+
+    #[test]
     fn same_answers_produce_the_same_code() {
         let questions = questions(Language::English);
         let selected = select("friday=logs,warning=investigate,editor=measure,mystery=tests");
@@ -207,15 +220,15 @@ mod tests {
         };
         let detective = scorer.calculate(
             &questions,
-            &select("friday=logs,warning=investigate,editor=measure,mystery=tests,abstraction=discuss,review=rename,ai=verify,docs=logs"),
+            &select("friday=logs,warning=investigate,editor=measure,mystery=tests,abstraction=discuss,review=rename,ai=verify,docs=logs,flaky=seed,cve=reachability,attention=agenda,handoff=verify"),
         );
         let purist = scorer.calculate(
             &questions,
-            &select("friday=wait,warning=ticket,editor=install,mystery=comment,abstraction=generic,review=essay,ai=prompt,docs=template"),
+            &select("friday=wait,warning=ticket,editor=install,mystery=comment,abstraction=generic,review=essay,ai=prompt,docs=template,flaky=retry,cve=pin,attention=focus,handoff=format"),
         );
         assert_ne!(detective.code, purist.code);
-        assert!(detective.code.starts_with("TP-LOG-"));
-        assert!(purist.code.starts_with("TP-PUR-"));
+        assert_eq!(detective.code, "TP-LOG-100");
+        assert_eq!(purist.code, "TP-PUR-100");
     }
 
     #[test]
@@ -236,7 +249,7 @@ mod tests {
     fn full_momentum_reaches_one_hundred() {
         let spec = "friday=hotfix,warning=suppress,editor=default,mystery=comment,\
                     abstraction=duplicate,review=rename,ai=ship,docs=ticket,\
-                    flaky=retry,cve=fork";
+                    flaky=retry,cve=fork,attention=focus,handoff=trust";
         let selected: HashMap<String, AnswerId> = spec
             .split(',')
             .map(|token| {
@@ -258,13 +271,14 @@ mod tests {
     }
 
     #[test]
-    fn half_of_the_momentum_is_fifty() {
+    fn partial_momentum_is_proportional() {
         let selected: HashMap<String, AnswerId> = [
             ("friday".into(), AnswerId("hotfix".into())),
             ("warning".into(), AnswerId("suppress".into())),
             ("editor".into(), AnswerId("default".into())),
             ("docs".into(), AnswerId("ticket".into())),
             ("flaky".into(), AnswerId("retry".into())),
+            ("cve".into(), AnswerId("fork".into())),
         ]
         .into_iter()
         .collect();
@@ -278,6 +292,7 @@ mod tests {
             .iter()
             .find(|dimension| dimension.id == "momentum")
             .unwrap();
-        assert_eq!(momentum.value, 50);
+        // 16 puntos de un máximo de 33 con el catálogo de 12 preguntas.
+        assert_eq!(momentum.value, 48);
     }
 }
