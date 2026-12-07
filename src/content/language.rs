@@ -26,6 +26,16 @@ impl Language {
             _ => None,
         }
     }
+
+    /// Los valores de locale que empiezan por `es` seleccionan español;
+    /// cualquier otro valor (incluido vacío) selecciona inglés.
+    pub fn from_env_value(value: &str) -> Self {
+        if value.to_ascii_lowercase().starts_with("es") {
+            Self::Spanish
+        } else {
+            Self::English
+        }
+    }
 }
 
 #[cfg(test)]
@@ -37,5 +47,23 @@ mod tests {
         assert_eq!(Language::from_code("en"), Some(Language::English));
         assert_eq!(Language::from_code("es"), Some(Language::Spanish));
         assert_eq!(Language::from_code("fr"), None);
+    }
+
+    #[test]
+    fn from_env_value_maps_es_locales_to_spanish() {
+        for value in ["es", "es_ES", "es_MX.UTF-8", "ES"] {
+            assert_eq!(
+                Language::from_env_value(value),
+                Language::Spanish,
+                "{value}"
+            );
+        }
+        for value in ["", "en", "en_US.UTF-8", "fr_FR.UTF-8"] {
+            assert_eq!(
+                Language::from_env_value(value),
+                Language::English,
+                "{value}"
+            );
+        }
     }
 }

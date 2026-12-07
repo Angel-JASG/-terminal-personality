@@ -43,11 +43,32 @@ pub enum HeadlessCommand {
     },
 }
 
-pub fn parse<I>(args: I) -> Result<Command, CliError>
+/// Idioma del sistema: --lang manda, luego LC_ALL, LC_MESSAGES y LANG.
+pub fn environment_language() -> Language {
+    language_from_values(
+        std::env::var("LC_ALL").ok().as_deref(),
+        std::env::var("LC_MESSAGES").ok().as_deref(),
+        std::env::var("LANG").ok().as_deref(),
+    )
+}
+
+fn language_from_values(
+    lc_all: Option<&str>,
+    lc_messages: Option<&str>,
+    lang: Option<&str>,
+) -> Language {
+    [lc_all, lc_messages, lang]
+        .into_iter()
+        .flatten()
+        .find(|value| !value.is_empty())
+        .map_or(Language::English, Language::from_env_value)
+}
+
+pub fn parse<I>(args: I, default: Language) -> Result<Command, CliError>
 where
     I: IntoIterator<Item = String>,
 {
-    let mut language = Language::English;
+    let mut language = default;
     let mut list = false;
     let mut json = false;
     let mut spec = None;
@@ -279,36 +300,71 @@ mod tests {
 
     #[test]
     fn no_args_selects_the_tui() {
-        assert_eq!(parse(args(&[])).unwrap(), Command::Tui(Language::English));
+        for default in [Language::English, Language::Spanish] {
+            assert_eq!(parse(args(&[]), default).unwrap(), Command::Tui(default));
+        }
+    }
+
+    #[test]
+    fn locale_precedence_uses_the_first_nonempty_value() {
+        assert_eq!(
+            language_from_values(Some("es_MX.UTF-8"), Some("en_US"), Some("en_US")),
+            Language::Spanish
+        );
+        assert_eq!(
+            language_from_values(Some(""), Some("es_ES.UTF-8"), Some("en_US")),
+            Language::Spanish
+        );
+        assert_eq!(
+            language_from_values(Some(""), Some(""), Some("es_MX.UTF-8")),
+            Language::Spanish
+        );
+        assert_eq!(language_from_values(None, None, None), Language::English);
+        assert_eq!(
+            language_from_values(Some("en_US.UTF-8"), Some("es_ES"), Some("es_ES")),
+            Language::English
+        );
     }
 
     #[test]
     fn lang_selects_the_tui_language() {
         assert_eq!(
-            parse(args(&["--lang", "es"])).unwrap(),
+            parse(args(&["--lang", "es"]), Language::English).unwrap(),
             Command::Tui(Language::Spanish)
+        );
+        assert_eq!(
+            parse(args(&["--lang", "en"]), Language::Spanish).unwrap(),
+            Command::Tui(Language::English)
         );
     }
 
     #[test]
     fn help_and_version_do_not_open_the_tui() {
-        assert_eq!(parse(args(&["--help"])).unwrap(), Command::Help);
-        assert_eq!(parse(args(&["-V"])).unwrap(), Command::Version);
+        assert_eq!(
+            parse(args(&["--help"]), Language::English).unwrap(),
+            Command::Help
+        );
+        assert_eq!(
+            parse(args(&["-V"]), Language::English).unwrap(),
+            Command::Version
+        );
     }
 
     #[test]
     fn unknown_argument_asks_for_help() {
-        let error = parse(args(&["--nope"])).unwrap_err().to_string();
+        let error = parse(args(&["--nope"]), Language::English)
+            .unwrap_err()
+            .to_string();
         assert!(error.contains("unknown argument '--nope'"), "{error}");
         assert!(error.contains("Try --help."), "{error}");
     }
 
     #[test]
     fn headless_output_requires_an_explicit_mode() {
-        assert!(parse(args(&["--json"])).is_err());
-        assert!(parse(args(&["--list-questions"])).is_err());
-        assert!(parse(args(&["--answers", "friday=rollback"])).is_err());
-        assert!(parse(args(&["--save", "out.md"])).is_err());
+        assert!(parse(args(&["--json"]), Language::English).is_err());
+        assert!(parse(args(&["--list-questions"]), Language::English).is_err());
+        assert!(parse(args(&["--answers", "friday=rollback"]), Language::English).is_err());
+        assert!(parse(args(&["--save", "out.md"]), Language::English).is_err());
     }
 
     #[test]
@@ -443,19 +499,29 @@ mod tests {
 
     #[test]
     fn save_parsing_requires_a_path_and_answers() {
-        assert!(parse(args(&["--answers", "friday=rollback", "--save"])).is_err());
-        assert!(parse(args(&["--save", "out.md"])).is_err());
-        assert!(parse(args(&["--answers", "friday=rollback", "--save", "--json"])).is_err());
+        assert!(
+            parse(
+                args(&["--answers", "friday=rollback", "--save"]),
+                Language::English
+            )
+            .is_err()
+        );
+        assert!(parse(args(&["--save", "out.md"]), Language::English).is_err());
+        assert!(
+            parse(
+                args(&["--answers", "friday=rollback", "--save", "--json"]),
+                Language::English
+            )
+            .is_err()
+        );
     }
 
     #[test]
     fn save_accepts_the_equals_form_and_json_together() {
-        let command = parse(args(&[
-            "--answers",
-            "friday=rollback",
-            "--save=out.md",
-            "--json",
-        ]))
+        let command = parse(
+            args(&["--answers", "friday=rollback", "--save=out.md", "--json"]),
+            Language::English,
+        )
         .unwrap();
         assert!(matches!(
             command,

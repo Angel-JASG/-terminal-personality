@@ -32,7 +32,7 @@ USAGE:
 OPTIONS:
     -h, --help          Print this help and exit
     -V, --version       Print the version and exit
-        --lang <en|es>  Start in English or Spanish (default: en)
+        --lang <en|es>  Start in English or Spanish (default: from locale)
         --list-questions
                         List questions as JSON (requires --json)
         --answers <a=b,...>
@@ -46,7 +46,7 @@ fn main() -> Result<(), Box<dyn Error>> {
     let arguments = std::env::args_os()
         .skip(1)
         .map(|arg| arg.to_string_lossy().into_owned());
-    let command = match cli::parse(arguments) {
+    let command = match cli::parse(arguments, cli::environment_language()) {
         Ok(command) => command,
         Err(error) => {
             eprintln!("error: {error}");
