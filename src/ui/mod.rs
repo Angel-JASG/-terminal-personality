@@ -1,6 +1,5 @@
 pub mod components;
 pub mod screens;
-pub mod text;
 pub mod theme;
 
 use crate::app::App;

@@ -8,7 +8,7 @@ use ratatui::{
 
 use crate::{
     app::{App, Screen},
-    ui::{components, text::t, theme},
+    ui::{components, theme},
     utils::clamp_percent,
 };
 
@@ -55,40 +55,37 @@ fn centered(area: Rect, width: u16, height: u16) -> Rect {
 
 fn splash(frame: &mut Frame, app: &App) {
     let language = app.language();
+    let labels = language.text();
     let area = centered(frame.area(), 68, 17);
     let lines = vec![
         Line::from("").centered(),
         Line::from(Span::styled(
-            t(language, "title"),
+            labels.title,
             theme::title().add_modifier(Modifier::BOLD),
         ))
         .centered(),
         Line::from("").centered(),
-        Line::from(Span::styled(t(language, "intro"), theme::muted())).centered(),
+        Line::from(Span::styled(labels.intro, theme::muted())).centered(),
         Line::from("").centered(),
         Line::from(vec![
             Span::styled("Enter", theme::accent()),
-            Span::raw(format!("  {}", t(language, "begin"))),
+            Span::raw(format!("  {}", labels.begin)),
         ])
         .centered(),
         Line::from(vec![
             Span::styled("q", theme::accent()),
-            Span::raw(format!("      {}", t(language, "quit"))),
+            Span::raw(format!("      {}", labels.quit)),
         ])
         .centered(),
         Line::from(vec![
             Span::styled("l", theme::accent()),
-            Span::raw(format!(
-                "      {}: {}",
-                t(language, "language"),
-                language.label()
-            )),
+            Span::raw(format!("      {}: {}", labels.language, language.label())),
         ])
         .centered(),
     ];
     frame.render_widget(
         Paragraph::new(lines)
-            .block(components::panel(t(language, "system_ready")))
+            .block(components::panel(labels.system_ready))
             .alignment(Alignment::Center),
         area,
     );
@@ -96,6 +93,7 @@ fn splash(frame: &mut Frame, app: &App) {
 
 fn menu(frame: &mut Frame, app: &App) {
     let language = app.language();
+    let labels = language.text();
     let area = centered(frame.area(), 62, 18);
     let body = Layout::default()
         .direction(Direction::Vertical)
@@ -109,14 +107,10 @@ fn menu(frame: &mut Frame, app: &App) {
         .split(area);
     frame.render_widget(components::panel("terminal-personality"), area);
     frame.render_widget(
-        Paragraph::new(t(language, "choose_route")).style(theme::muted()),
+        Paragraph::new(labels.choose_route).style(theme::muted()),
         body[0],
     );
-    let options = [
-        t(language, "start"),
-        t(language, "about"),
-        t(language, "quit"),
-    ];
+    let options = [labels.start, labels.about, labels.quit];
     let lines: Vec<Line> = options
         .iter()
         .enumerate()
@@ -136,30 +130,31 @@ fn menu(frame: &mut Frame, app: &App) {
         frame,
         body[3],
         &[
-            ("↑↓", t(language, "navigate")),
-            ("Enter", t(language, "select")),
-            ("l", t(language, "language")),
-            ("q", t(language, "quit")),
+            ("↑↓", labels.navigate),
+            ("Enter", labels.select),
+            ("l", labels.language),
+            ("q", labels.quit),
         ],
     );
 }
 
 fn about(frame: &mut Frame, app: &App) {
     let language = app.language();
+    let labels = language.text();
     let area = centered(frame.area(), 68, 19);
     let text = Text::from(vec![
-        Line::from(Span::styled(t(language, "title"), theme::title())),
+        Line::from(Span::styled(labels.title, theme::title())),
         Line::from(""),
-        Line::from(Span::styled(t(language, "about_copy"), theme::muted())),
+        Line::from(Span::styled(labels.about_copy, theme::muted())),
         Line::from(""),
         Line::from(vec![
             Span::styled("Enter / Esc", theme::accent()),
-            Span::raw(format!("  {}", t(language, "return"))),
+            Span::raw(format!("  {}", labels.return_hint)),
         ]),
     ]);
     frame.render_widget(
         Paragraph::new(text)
-            .block(components::panel(t(language, "about")))
+            .block(components::panel(labels.about))
             .wrap(Wrap { trim: true }),
         area,
     );
@@ -167,8 +162,9 @@ fn about(frame: &mut Frame, app: &App) {
 
 fn test(frame: &mut Frame, app: &App) {
     let language = app.language();
+    let labels = language.text();
     let area = centered(frame.area(), 78, 25);
-    frame.render_widget(components::panel(t(language, "test_session")), area);
+    frame.render_widget(components::panel(labels.test_session), area);
     let body = area.inner(Margin::new(2, 1));
     let rows = Layout::default()
         .direction(Direction::Vertical)
@@ -186,7 +182,7 @@ fn test(frame: &mut Frame, app: &App) {
     let (current, total) = app.quiz().progress();
     frame.render_widget(
         Paragraph::new(Line::from(vec![Span::styled(
-            format!("{} {current:02} / {total:02}", t(language, "question")),
+            format!("{} {current:02} / {total:02}", labels.question),
             theme::accent(),
         )])),
         rows[0],
@@ -223,19 +219,20 @@ fn test(frame: &mut Frame, app: &App) {
         frame,
         rows[7],
         &[
-            ("↑↓", t(language, "navigate")),
-            ("Enter", t(language, "select")),
-            ("Esc", t(language, "back")),
-            ("l", t(language, "language")),
-            ("q", t(language, "quit")),
+            ("↑↓", labels.navigate),
+            ("Enter", labels.select),
+            ("Esc", labels.back),
+            ("l", labels.language),
+            ("q", labels.quit),
         ],
     );
 }
 
 fn results(frame: &mut Frame, app: &App) {
     let language = app.language();
+    let labels = language.text();
     let area = centered(frame.area(), 78, 28);
-    frame.render_widget(components::panel(t(language, "result")), area);
+    frame.render_widget(components::panel(labels.result), area);
     let body = area.inner(Margin::new(2, 1));
     let rows = Layout::default()
         .direction(Direction::Vertical)
@@ -258,7 +255,7 @@ fn results(frame: &mut Frame, app: &App) {
         .map(|value| value.description.as_str())
         .unwrap_or("[PERSONALITY DESCRIPTION]");
     frame.render_widget(
-        Paragraph::new(t(language, "you_are")).style(theme::accent()),
+        Paragraph::new(labels.you_are).style(theme::accent()),
         rows[0],
     );
     frame.render_widget(Paragraph::new(title).style(theme::title()), rows[1]);
@@ -294,7 +291,7 @@ fn results(frame: &mut Frame, app: &App) {
             })
             .collect();
         frame.render_widget(
-            Paragraph::new(t(language, "practices")).style(theme::accent()),
+            Paragraph::new(labels.practices).style(theme::accent()),
             rows[5],
         );
         frame.render_widget(
@@ -304,9 +301,9 @@ fn results(frame: &mut Frame, app: &App) {
     }
     if let Some(notice) = app.notice() {
         let label = if notice.ok {
-            format!("{} {}", t(language, "saved"), notice.filename)
+            format!("{} {}", labels.saved, notice.filename)
         } else {
-            t(language, "save_failed").to_string()
+            labels.save_failed.to_string()
         };
         frame.render_widget(Paragraph::new(label).style(theme::accent()), rows[7]);
     } else {
@@ -314,11 +311,11 @@ fn results(frame: &mut Frame, app: &App) {
             frame,
             rows[7],
             &[
-                ("r", t(language, "restart")),
-                ("s", t(language, "save")),
-                ("Enter", t(language, "menu")),
-                ("l", t(language, "language")),
-                ("q", t(language, "quit")),
+                ("r", labels.restart),
+                ("s", labels.save),
+                ("Enter", labels.menu),
+                ("l", labels.language),
+                ("q", labels.quit),
             ],
         );
     }
