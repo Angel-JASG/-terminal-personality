@@ -150,6 +150,43 @@ mod tests {
     }
 
     #[test]
+    fn every_dimension_can_reach_one_hundred() {
+        use crate::content::scoring::DIMENSIONS;
+
+        let scorer = PersonalityScorer {
+            language: Language::English,
+        };
+        for dimension in DIMENSIONS {
+            let catalog = questions(Language::English);
+            let selected: HashMap<String, AnswerId> = catalog
+                .iter()
+                .map(|question| {
+                    let best = question
+                        .answers
+                        .iter()
+                        .max_by_key(|answer| {
+                            answer
+                                .scoring
+                                .values
+                                .get(dimension.id)
+                                .copied()
+                                .unwrap_or(0)
+                        })
+                        .unwrap();
+                    (question.id.clone(), best.id.clone())
+                })
+                .collect();
+            let result = scorer.calculate(&catalog, &selected);
+            let score = result
+                .dimensions
+                .iter()
+                .find(|score| score.id == dimension.id)
+                .unwrap();
+            assert_eq!(score.value, 100, "dimension {}", dimension.id);
+        }
+    }
+
+    #[test]
     fn same_answers_produce_the_same_code() {
         let questions = questions(Language::English);
         let selected = select("friday=logs,warning=investigate,editor=measure,mystery=tests");
@@ -198,7 +235,8 @@ mod tests {
     #[test]
     fn full_momentum_reaches_one_hundred() {
         let spec = "friday=hotfix,warning=suppress,editor=default,mystery=comment,\
-                    abstraction=duplicate,review=rename,ai=ship,docs=ticket";
+                    abstraction=duplicate,review=rename,ai=ship,docs=ticket,\
+                    flaky=retry,cve=fork";
         let selected: HashMap<String, AnswerId> = spec
             .split(',')
             .map(|token| {
@@ -226,6 +264,7 @@ mod tests {
             ("warning".into(), AnswerId("suppress".into())),
             ("editor".into(), AnswerId("default".into())),
             ("docs".into(), AnswerId("ticket".into())),
+            ("flaky".into(), AnswerId("retry".into())),
         ]
         .into_iter()
         .collect();

@@ -373,6 +373,98 @@ pub fn questions(language: Language) -> Vec<Question> {
                 ),
             ],
         ),
+        q(
+            "flaky",
+            localized(
+                language,
+                "A test fails in CI once every twenty runs. Locally it has never failed.",
+                "Un test falla en CI una de cada veinte ejecuciones. En local nunca falla.",
+            ),
+            vec![
+                a(
+                    "retry",
+                    localized(
+                        language,
+                        "Add a bounded retry and surface a warning when it fires.",
+                        "Añado un reintento con límite y aviso cuando salta.",
+                    ),
+                    &[("momentum", 3), ("ritual", 1)],
+                ),
+                a(
+                    "seed",
+                    localized(
+                        language,
+                        "Reproduce it with a fixed seed and a loop until it confesses.",
+                        "Lo reproduzco con semilla fija y un bucle hasta que confiese.",
+                    ),
+                    &[("forensics", 4)],
+                ),
+                a(
+                    "rewrite",
+                    localized(
+                        language,
+                        "Rewrite the test around the invariant instead of the timing.",
+                        "Reescribo el test alrededor de la invariante, no del timing.",
+                    ),
+                    &[("craft", 4)],
+                ),
+                a(
+                    "pair",
+                    localized(
+                        language,
+                        "Pair with whoever owns that area before deciding.",
+                        "Hago pair con quien conoce esa zona antes de decidir.",
+                    ),
+                    &[("collaboration", 4)],
+                ),
+            ],
+        ),
+        q(
+            "cve",
+            localized(
+                language,
+                "A transitive dependency is flagged critical by the scanner. The fix breaks the API.",
+                "El escáner marca como crítico una dependencia transitiva. El arreglo rompe la API.",
+            ),
+            vec![
+                a(
+                    "fork",
+                    localized(
+                        language,
+                        "Patch or fork now and schedule the upstream migration.",
+                        "Parcheo o hago fork ahora y agenda la migración upstream.",
+                    ),
+                    &[("momentum", 3), ("craft", 2)],
+                ),
+                a(
+                    "pin",
+                    localized(
+                        language,
+                        "Pin the version, open an upgrade ticket with a real owner.",
+                        "Fijo la versión y abro un ticket de actualización con dueño real.",
+                    ),
+                    &[("ritual", 3), ("collaboration", 2)],
+                ),
+                a(
+                    "reachability",
+                    localized(
+                        language,
+                        "Audit whether the vulnerable path is reachable before touching code.",
+                        "Audito si la ruta vulnerable es alcanzable antes de tocar código.",
+                    ),
+                    &[("forensics", 4)],
+                ),
+                a(
+                    "accept",
+                    localized(
+                        language,
+                        "Accept the scanner finding for 48 hours with an owner and a date.",
+                        "Acepto el hallazgo del escáner 48 horas con dueño y fecha.",
+                    ),
+                    &[("collaboration", 3), ("ritual", 1)],
+                ),
+            ],
+        ),
     ]
 }
 

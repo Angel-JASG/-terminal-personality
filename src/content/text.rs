@@ -59,7 +59,7 @@ pub const ENGLISH: Text = Text {
     save: "save result",
     menu: "menu",
     return_hint: "return to menu",
-    about_copy: "Eight dilemmas about real engineering trade-offs map you onto five dimensions: craft, \
+    about_copy: "Ten dilemmas about real engineering trade-offs map you onto five dimensions: craft, \
                   momentum, forensics, ritual, and collaboration — and from those onto one of five \
                   archetypes.\n\nThe result is a profile with practical next practices, not a verdict. \
                   It is keyboard-first, runs entirely in your terminal, and ships in English and Spanish \
@@ -90,7 +90,7 @@ pub const SPANISH: Text = Text {
     save: "guardar resultado",
     menu: "menú",
     return_hint: "volver al menú",
-    about_copy: "Ocho dilemas sobre trade-offs reales de ingeniería te mapean en cinco dimensiones: \
+    about_copy: "Diez dilemas sobre trade-offs reales de ingeniería te mapean en cinco dimensiones: \
                   criterio, impulso, forense, ritual y equipo — y de ahí a uno de cinco arquetipos.\n\n\
                   El resultado es un perfil con prácticas concretas para aplicar, no un veredicto. \
                   Funciona 100% con teclado, corre en tu terminal y está disponible en inglés y español \
