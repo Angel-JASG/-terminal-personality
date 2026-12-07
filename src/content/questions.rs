@@ -1,22 +1,22 @@
 use crate::{
-    content::language::Language,
+    content::{language::Language, localized::Localized},
     quiz::{Answer, Question},
 };
 
-pub fn placeholder_questions(language: Language) -> Vec<Question> {
-    let es = language == Language::Spanish;
-    let copy = |english, spanish| if es { spanish } else { english };
+pub fn questions(language: Language) -> Vec<Question> {
     vec![
         q(
             "friday",
-            copy(
+            localized(
+                language,
                 "Friday, 17:58. Production returns 500. What is your first move?",
                 "Viernes, 17:58. Producción devuelve 500. ¿Cuál es tu primer movimiento?",
             ),
             vec![
                 a(
                     "rollback",
-                    copy(
+                    localized(
+                        language,
                         "Rollback, communicate, then investigate with a calm pulse.",
                         "Rollback, aviso al equipo y luego investigo con pulso estable.",
                     ),
@@ -24,7 +24,8 @@ pub fn placeholder_questions(language: Language) -> Vec<Question> {
                 ),
                 a(
                     "logs",
-                    copy(
+                    localized(
+                        language,
                         "Open logs and follow the first weird timestamp like a detective.",
                         "Abro logs y sigo el primer timestamp raro como detective.",
                     ),
@@ -32,7 +33,8 @@ pub fn placeholder_questions(language: Language) -> Vec<Question> {
                 ),
                 a(
                     "hotfix",
-                    copy(
+                    localized(
+                        language,
                         "Patch the one line I am almost certain caused this.",
                         "Parcheo la línea que estoy casi seguro que causó esto.",
                     ),
@@ -40,7 +42,8 @@ pub fn placeholder_questions(language: Language) -> Vec<Question> {
                 ),
                 a(
                     "wait",
-                    copy(
+                    localized(
+                        language,
                         "Check whether someone else has already announced an incident.",
                         "Reviso si alguien más ya anunció el incidente.",
                     ),
@@ -50,14 +53,16 @@ pub fn placeholder_questions(language: Language) -> Vec<Question> {
         ),
         q(
             "warning",
-            copy(
+            localized(
+                language,
                 "A compiler warning has lived in the project for six months. Today it looks at you.",
                 "Un warning del compilador lleva seis meses en el proyecto. Hoy te mira.",
             ),
             vec![
                 a(
                     "fix",
-                    copy(
+                    localized(
+                        language,
                         "Fix it; warnings are future bugs rehearsing their entrance.",
                         "Lo arreglo; los warnings son bugs futuros ensayando su entrada.",
                     ),
@@ -65,7 +70,8 @@ pub fn placeholder_questions(language: Language) -> Vec<Question> {
                 ),
                 a(
                     "ticket",
-                    copy(
+                    localized(
+                        language,
                         "Create a ticket with impeccable reproduction steps and no deadline.",
                         "Creo un ticket con reproducción impecable y sin fecha límite.",
                     ),
@@ -73,7 +79,8 @@ pub fn placeholder_questions(language: Language) -> Vec<Question> {
                 ),
                 a(
                     "suppress",
-                    copy(
+                    localized(
+                        language,
                         "Suppress it locally. The build is peaceful again.",
                         "Lo suprimo localmente. El build vuelve a estar en paz.",
                     ),
@@ -81,7 +88,8 @@ pub fn placeholder_questions(language: Language) -> Vec<Question> {
                 ),
                 a(
                     "investigate",
-                    copy(
+                    localized(
+                        language,
                         "Read the compiler documentation until the warning apologizes.",
                         "Leo la documentación del compilador hasta que el warning se disculpe.",
                     ),
@@ -91,14 +99,16 @@ pub fn placeholder_questions(language: Language) -> Vec<Question> {
         ),
         q(
             "editor",
-            copy(
+            localized(
+                language,
                 "You discover a plugin that saves 0.8 seconds per edit, after two hours of setup.",
                 "Descubres un plugin que ahorra 0.8 segundos por edición, tras dos horas de setup.",
             ),
             vec![
                 a(
                     "install",
-                    copy(
+                    localized(
+                        language,
                         "Install it, tune it, and write a dotfiles migration plan.",
                         "Lo instalo, ajusto y escribo un plan de migración para dotfiles.",
                     ),
@@ -106,7 +116,8 @@ pub fn placeholder_questions(language: Language) -> Vec<Question> {
                 ),
                 a(
                     "default",
-                    copy(
+                    localized(
+                        language,
                         "Keep defaults. Muscle memory is a production dependency.",
                         "Conservo defaults. La memoria muscular es una dependencia de producción.",
                     ),
@@ -114,7 +125,8 @@ pub fn placeholder_questions(language: Language) -> Vec<Question> {
                 ),
                 a(
                     "measure",
-                    copy(
+                    localized(
+                        language,
                         "Benchmark it first. Emotion has no place in keystrokes.",
                         "Primero lo mido. La emoción no tiene lugar en las teclas.",
                     ),
@@ -122,7 +134,8 @@ pub fn placeholder_questions(language: Language) -> Vec<Question> {
                 ),
                 a(
                     "share",
-                    copy(
+                    localized(
+                        language,
                         "Ask the team whether this belongs in the shared setup.",
                         "Pregunto al equipo si esto pertenece a la configuración compartida.",
                     ),
@@ -132,14 +145,16 @@ pub fn placeholder_questions(language: Language) -> Vec<Question> {
         ),
         q(
             "mystery",
-            copy(
+            localized(
+                language,
                 "A function works, but nobody can explain why. The deadline is today.",
                 "Una función funciona, pero nadie puede explicar por qué. El deadline es hoy.",
             ),
             vec![
                 a(
                     "tests",
-                    copy(
+                    localized(
+                        language,
                         "Freeze it with tests, then refactor behind glass.",
                         "La congelo con tests y luego refactorizo detrás de un vidrio.",
                     ),
@@ -147,7 +162,8 @@ pub fn placeholder_questions(language: Language) -> Vec<Question> {
                 ),
                 a(
                     "comment",
-                    copy(
+                    localized(
+                        language,
                         "Add a comment: 'do not touch; ancient reasons'.",
                         "Agrego un comentario: 'no tocar; razones ancestrales'.",
                     ),
@@ -155,7 +171,8 @@ pub fn placeholder_questions(language: Language) -> Vec<Question> {
                 ),
                 a(
                     "rewrite",
-                    copy(
+                    localized(
+                        language,
                         "Rewrite it from first principles and accept the consequences.",
                         "La reescribo desde primeros principios y acepto las consecuencias.",
                     ),
@@ -163,7 +180,8 @@ pub fn placeholder_questions(language: Language) -> Vec<Question> {
                 ),
                 a(
                     "ask",
-                    copy(
+                    localized(
+                        language,
                         "Find the author or ask in the team channel before changing it.",
                         "Busco al autor o pregunto en el canal del equipo antes de tocarla.",
                     ),
@@ -173,14 +191,16 @@ pub fn placeholder_questions(language: Language) -> Vec<Question> {
         ),
         q(
             "abstraction",
-            copy(
+            localized(
+                language,
                 "A three-line helper appears twice. Is it time for a framework?",
                 "Un helper de tres líneas aparece dos veces. ¿Ya es hora de un framework?",
             ),
             vec![
                 a(
                     "duplicate",
-                    copy(
+                    localized(
+                        language,
                         "Duplicate it once more; a pattern needs witnesses.",
                         "Lo duplico una vez más; un patrón necesita testigos.",
                     ),
@@ -188,7 +208,8 @@ pub fn placeholder_questions(language: Language) -> Vec<Question> {
                 ),
                 a(
                     "generic",
-                    copy(
+                    localized(
+                        language,
                         "Build a generic layer with traits, adapters, and a diagram.",
                         "Construyo una capa genérica con traits, adaptadores y un diagrama.",
                     ),
@@ -196,7 +217,8 @@ pub fn placeholder_questions(language: Language) -> Vec<Question> {
                 ),
                 a(
                     "discuss",
-                    copy(
+                    localized(
+                        language,
                         "Ask what variability actually exists before naming it.",
                         "Pregunto qué variabilidad existe realmente antes de nombrarla.",
                     ),
@@ -204,7 +226,8 @@ pub fn placeholder_questions(language: Language) -> Vec<Question> {
                 ),
                 a(
                     "extract",
-                    copy(
+                    localized(
+                        language,
                         "Extract the small common piece and stop there.",
                         "Extraigo la pieza común pequeña y me detengo ahí.",
                     ),
@@ -214,14 +237,16 @@ pub fn placeholder_questions(language: Language) -> Vec<Question> {
         ),
         q(
             "review",
-            copy(
+            localized(
+                language,
                 "Your pull request receives: 'nit: rename this variable.'",
                 "Tu pull request recibe: 'nit: renombra esta variable.'",
             ),
             vec![
                 a(
                     "rename",
-                    copy(
+                    localized(
+                        language,
                         "Rename it, thank them, ship it.",
                         "La renombro, agradezco y la envío.",
                     ),
@@ -229,7 +254,8 @@ pub fn placeholder_questions(language: Language) -> Vec<Question> {
                 ),
                 a(
                     "essay",
-                    copy(
+                    localized(
+                        language,
                         "Reply with a concise 900-word naming philosophy.",
                         "Respondo con una concisa filosofía de nombres de 900 palabras.",
                     ),
@@ -237,7 +263,8 @@ pub fn placeholder_questions(language: Language) -> Vec<Question> {
                 ),
                 a(
                     "context",
-                    copy(
+                    localized(
+                        language,
                         "Ask what ambiguity they saw and improve the surrounding code.",
                         "Pregunto qué ambigüedad vio y mejoro el código alrededor.",
                     ),
@@ -245,7 +272,8 @@ pub fn placeholder_questions(language: Language) -> Vec<Question> {
                 ),
                 a(
                     "ignore",
-                    copy(
+                    localized(
+                        language,
                         "Resolve conversation. The compiler did not complain.",
                         "Resuelvo conversación. El compilador no se quejó.",
                     ),
@@ -255,14 +283,16 @@ pub fn placeholder_questions(language: Language) -> Vec<Question> {
         ),
         q(
             "ai",
-            copy(
+            localized(
+                language,
                 "An AI assistant writes 40 lines that compile and look confident.",
                 "Un asistente de IA escribe 40 líneas que compilan y se ven seguras.",
             ),
             vec![
                 a(
                     "verify",
-                    copy(
+                    localized(
+                        language,
                         "Read every line, test edge cases, keep only what survives.",
                         "Leo cada línea, pruebo casos límite y conservo solo lo que sobrevive.",
                     ),
@@ -270,7 +300,8 @@ pub fn placeholder_questions(language: Language) -> Vec<Question> {
                 ),
                 a(
                     "ship",
-                    copy(
+                    localized(
+                        language,
                         "It has types and a green check. That is a contract.",
                         "Tiene tipos y un check verde. Eso es un contrato.",
                     ),
@@ -278,7 +309,8 @@ pub fn placeholder_questions(language: Language) -> Vec<Question> {
                 ),
                 a(
                     "prompt",
-                    copy(
+                    localized(
+                        language,
                         "Ask it to critique itself three times, then compare answers.",
                         "Le pido que se critique tres veces y comparo las respuestas.",
                     ),
@@ -286,7 +318,8 @@ pub fn placeholder_questions(language: Language) -> Vec<Question> {
                 ),
                 a(
                     "pair",
-                    copy(
+                    localized(
+                        language,
                         "Use it as a draft, then ask a human reviewer the risky question.",
                         "La uso como borrador y luego pregunto lo arriesgado a una persona.",
                     ),
@@ -296,14 +329,16 @@ pub fn placeholder_questions(language: Language) -> Vec<Question> {
         ),
         q(
             "docs",
-            copy(
+            localized(
+                language,
                 "You solve a nasty incident. Documentation is now waiting.",
                 "Resuelves un incidente difícil. Ahora la documentación espera.",
             ),
             vec![
                 a(
                     "write",
-                    copy(
+                    localized(
+                        language,
                         "Document the fix while the pain is still specific.",
                         "Documento el arreglo mientras el dolor aún es específico.",
                     ),
@@ -311,7 +346,8 @@ pub fn placeholder_questions(language: Language) -> Vec<Question> {
                 ),
                 a(
                     "template",
-                    copy(
+                    localized(
+                        language,
                         "Create a documentation generator before writing one sentence.",
                         "Creo un generador de documentación antes de escribir una frase.",
                     ),
@@ -319,7 +355,8 @@ pub fn placeholder_questions(language: Language) -> Vec<Question> {
                 ),
                 a(
                     "ticket",
-                    copy(
+                    localized(
+                        language,
                         "Open a follow-up ticket titled 'knowledge capture'.",
                         "Abro un ticket de seguimiento titulado 'captura de conocimiento'.",
                     ),
@@ -327,7 +364,8 @@ pub fn placeholder_questions(language: Language) -> Vec<Question> {
                 ),
                 a(
                     "logs",
-                    copy(
+                    localized(
+                        language,
                         "Attach the logs. They contain the true story.",
                         "Adjunto los logs. Ellos contienen la historia verdadera.",
                     ),
@@ -343,4 +381,31 @@ fn q(id: &str, text: &str, answers: Vec<Answer>) -> Question {
 }
 fn a(id: &str, text: &str, scores: &[(&str, i32)]) -> Answer {
     Answer::scored(id, text, scores)
+}
+
+fn localized(language: Language, english: &'static str, spanish: &'static str) -> &'static str {
+    Localized {
+        en: english,
+        es: spanish,
+    }
+    .get(language)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn both_languages_have_parallel_questions() {
+        let english = questions(Language::English);
+        let spanish = questions(Language::Spanish);
+        assert_eq!(english.len(), spanish.len());
+        for (en, es) in english.iter().zip(&spanish) {
+            assert_eq!(en.id, es.id);
+            assert_eq!(en.answers.len(), es.answers.len());
+            for (en_answer, es_answer) in en.answers.iter().zip(&es.answers) {
+                assert_eq!(en_answer.id, es_answer.id);
+            }
+        }
+    }
 }

@@ -69,9 +69,12 @@ impl Scorer for PersonalityScorer {
             .find(|rule| totals.get(rule.dimension).copied().unwrap_or_default() >= rule.min_score)
             .map(|rule| rule.id)
             .unwrap_or(DEFAULT_ARCHETYPE);
-        let profile = profiles(self.language == Language::Spanish)
-            .into_iter()
+        let catalog = profiles();
+        let profile = catalog
+            .get(self.language)
+            .iter()
             .find(|profile| profile.id == winner)
+            .cloned()
             .unwrap_or_else(|| ProfileDefinition {
                 id: winner.into(),
                 name: winner.into(),

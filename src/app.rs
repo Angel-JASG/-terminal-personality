@@ -1,7 +1,7 @@
 use std::time::{Duration, Instant};
 
 use crate::{
-    content::{language::Language, questions::placeholder_questions},
+    content::{language::Language, questions::questions},
     effects::Effects,
     input::Action,
     quiz::{PersonalityScorer, Question, QuizState, ResultSummary, Scorer, export_result},
@@ -41,7 +41,7 @@ impl App {
     }
 
     pub fn with_language(language: Language) -> Self {
-        let questions = placeholder_questions(language);
+        let questions = questions(language);
         Self {
             screen: Screen::Splash,
             language,
@@ -104,7 +104,7 @@ impl App {
         }
         if action == Action::ToggleLanguage {
             self.language.toggle();
-            self.questions = placeholder_questions(self.language);
+            self.questions = questions(self.language);
             if self.result.is_some() {
                 let scorer = PersonalityScorer {
                     language: self.language,

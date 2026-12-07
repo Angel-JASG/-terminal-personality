@@ -9,7 +9,7 @@ use std::{
 use serde_json::{Value, json};
 
 use crate::{
-    content::{language::Language, questions::placeholder_questions, scoring::archetype_code},
+    content::{language::Language, questions::questions, scoring::archetype_code},
     quiz::{AnswerId, PersonalityScorer, ResultSummary, Scorer, export_result_to},
 };
 
@@ -157,7 +157,7 @@ pub fn run_headless(command: HeadlessCommand) -> Result<(), CliError> {
             json,
             save,
         } => {
-            let questions = placeholder_questions(language);
+            let questions = questions(language);
             let selected = parse_answers(&spec, &questions)?;
             let result = PersonalityScorer { language }.calculate(&questions, &selected);
             let saved = match save {
@@ -240,7 +240,7 @@ fn parse_answers(
 
 fn questions_json(language: Language) -> Value {
     Value::Array(
-        placeholder_questions(language)
+        questions(language)
             .iter()
             .map(|question| {
                 json!({
@@ -353,7 +353,7 @@ mod tests {
     #[test]
     fn answers_reuse_the_scorer_without_reimplementing_it() {
         let spec = "friday=rollback,warning=fix";
-        let questions = placeholder_questions(Language::English);
+        let questions = questions(Language::English);
         let selected = parse_answers(spec, &questions).unwrap();
         assert_eq!(selected["friday"].0, "rollback");
         assert_eq!(selected["warning"].0, "fix");
@@ -370,7 +370,7 @@ mod tests {
 
     #[test]
     fn spanish_dimensions_are_localized() {
-        let questions = placeholder_questions(Language::Spanish);
+        let questions = questions(Language::Spanish);
         let selected = parse_answers("friday=rollback", &questions).unwrap();
         let result = PersonalityScorer {
             language: Language::Spanish,
@@ -382,7 +382,7 @@ mod tests {
 
     #[test]
     fn unknown_ids_and_bad_tokens_are_rejected_without_panicking() {
-        let questions = placeholder_questions(Language::English);
+        let questions = questions(Language::English);
         let cases = [
             "friday=nope",
             "nope=rollback",
@@ -398,16 +398,16 @@ mod tests {
 
     #[test]
     fn code_is_stable_and_language_independent() {
-        let questions = placeholder_questions(Language::English);
-        let selected = parse_answers("friday=rollback,warning=fix", &questions).unwrap();
+        let english_questions = questions(Language::English);
+        let selected = parse_answers("friday=rollback,warning=fix", &english_questions).unwrap();
         let english = PersonalityScorer {
             language: Language::English,
         }
-        .calculate(&questions, &selected);
+        .calculate(&english_questions, &selected);
         let spanish = PersonalityScorer {
             language: Language::Spanish,
         }
-        .calculate(&placeholder_questions(Language::Spanish), &selected);
+        .calculate(&questions(Language::Spanish), &selected);
         let code = result_code(&english);
         assert!(code.starts_with("TP-SHA-"), "{code}");
         let suffix = code.trim_start_matches("TP-SHA-");
