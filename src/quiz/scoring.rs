@@ -7,7 +7,8 @@ use crate::content::{
     language::Language,
     profiles::{ProfileDefinition, profiles},
     scoring::{
-        ARCHETYPE_RULES, DEFAULT_ARCHETYPE, DIMENSIONS, SCORE_MAX, dimension_label, insight_for,
+        ARCHETYPE_RULES, DEFAULT_ARCHETYPE, DIMENSIONS, SCORE_MAX, archetype_code, dimension_label,
+        insight_for,
     },
 };
 use std::collections::{BTreeMap, HashMap};
@@ -71,7 +72,7 @@ impl Scorer for PersonalityScorer {
                 (dimension.id, value)
             })
             .collect();
-        let scores = ranked
+        let scores: Vec<DimensionScore> = ranked
             .iter()
             .map(|(dimension, value)| DimensionScore {
                 id: (*dimension).into(),
@@ -103,8 +104,10 @@ impl Scorer for PersonalityScorer {
                 name: winner.into(),
                 description: String::new(),
             });
+        let dominant = scores.iter().map(|score| score.value).max().unwrap_or(0);
+        let code = format!("TP-{}-{}", archetype_code(winner), dominant);
         ResultSummary {
-            archetype_id: winner.into(),
+            code,
             archetype_name: profile.name,
             description: profile.description,
             dimensions: scores,
@@ -116,6 +119,17 @@ impl Scorer for PersonalityScorer {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::content::questions::questions;
+
+    fn select(spec: &str) -> HashMap<String, AnswerId> {
+        spec.split(',')
+            .map(|token| {
+                let (question, answer) = token.split_once('=').unwrap();
+                (question.into(), AnswerId(answer.into()))
+            })
+            .collect()
+    }
+
     #[test]
     fn scorer_has_a_real_default_archetype() {
         let result = PersonalityScorer {
@@ -136,6 +150,38 @@ mod tests {
     }
 
     #[test]
+    fn same_answers_produce_the_same_code() {
+        let questions = questions(Language::English);
+        let selected = select("friday=logs,warning=investigate,editor=measure,mystery=tests");
+        let scorer = PersonalityScorer {
+            language: Language::English,
+        };
+        let first = scorer.calculate(&questions, &selected);
+        let second = scorer.calculate(&questions, &selected);
+        assert_eq!(first.code, second.code);
+        assert!(first.code.starts_with("TP-LOG-"));
+    }
+
+    #[test]
+    fn different_archetypes_produce_different_codes() {
+        let questions = questions(Language::English);
+        let scorer = PersonalityScorer {
+            language: Language::English,
+        };
+        let detective = scorer.calculate(
+            &questions,
+            &select("friday=logs,warning=investigate,editor=measure,mystery=tests,abstraction=discuss,review=rename,ai=verify,docs=logs"),
+        );
+        let purist = scorer.calculate(
+            &questions,
+            &select("friday=wait,warning=ticket,editor=install,mystery=comment,abstraction=generic,review=essay,ai=prompt,docs=template"),
+        );
+        assert_ne!(detective.code, purist.code);
+        assert!(detective.code.starts_with("TP-LOG-"));
+        assert!(purist.code.starts_with("TP-PUR-"));
+    }
+
+    #[test]
     fn no_answers_reports_zero_for_every_dimension() {
         let result = PersonalityScorer {
             language: Language::English,
@@ -151,8 +197,6 @@ mod tests {
 
     #[test]
     fn full_momentum_reaches_one_hundred() {
-        use crate::content::questions::questions;
-
         let spec = "friday=hotfix,warning=suppress,editor=default,mystery=comment,\
                     abstraction=duplicate,review=rename,ai=ship,docs=ticket";
         let selected: HashMap<String, AnswerId> = spec
@@ -177,8 +221,6 @@ mod tests {
 
     #[test]
     fn half_of_the_momentum_is_fifty() {
-        use crate::content::questions::questions;
-
         let selected: HashMap<String, AnswerId> = [
             ("friday".into(), AnswerId("hotfix".into())),
             ("warning".into(), AnswerId("suppress".into())),

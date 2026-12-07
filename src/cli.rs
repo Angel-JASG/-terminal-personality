@@ -9,7 +9,7 @@ use std::{
 use serde_json::{Value, json};
 
 use crate::{
-    content::{language::Language, questions::questions, scoring::archetype_code},
+    content::{language::Language, questions::questions},
     quiz::{AnswerId, PersonalityScorer, ResultSummary, Scorer, export_result_to},
 };
 
@@ -259,7 +259,7 @@ fn questions_json(language: Language) -> Value {
 fn result_json(result: &ResultSummary) -> Value {
     json!({
         "archetype": &result.archetype_name,
-        "code": result_code(result),
+        "code": &result.code,
         "dimensions": result.dimensions.iter().map(|dimension| json!({
             "id": &dimension.id,
             "label": &dimension.label,
@@ -267,14 +267,6 @@ fn result_json(result: &ResultSummary) -> Value {
         })).collect::<Vec<Value>>(),
         "recommendations": &result.recommendations,
     })
-}
-
-fn result_code(result: &ResultSummary) -> String {
-    let dominant = result
-        .dimensions
-        .iter()
-        .fold(0, |highest, dimension| highest.max(dimension.value));
-    format!("TP-{}-{}", archetype_code(&result.archetype_id), dominant)
 }
 
 #[cfg(test)]
@@ -363,6 +355,7 @@ mod tests {
         .calculate(&questions, &selected);
         let actual = result_json(&expected);
         assert_eq!(actual["archetype"], expected.archetype_name);
+        assert_eq!(actual["code"], expected.code);
         assert_eq!(actual["dimensions"].as_array().unwrap().len(), 5);
         assert_eq!(actual["recommendations"], json!(expected.recommendations));
         assert!(actual["code"].as_str().unwrap().starts_with("TP-"));
@@ -408,7 +401,7 @@ mod tests {
             language: Language::Spanish,
         }
         .calculate(&questions(Language::Spanish), &selected);
-        let code = result_code(&english);
+        let code = &english.code;
         assert!(code.starts_with("TP-SHA-"), "{code}");
         let suffix = code.trim_start_matches("TP-SHA-");
         assert!(
@@ -418,7 +411,7 @@ mod tests {
                 .any(|dimension| dimension.value.to_string() == suffix),
             "{code} does not match any dimension value"
         );
-        assert_eq!(code, result_code(&spanish));
+        assert_eq!(code, &spanish.code);
     }
 
     #[test]
@@ -429,7 +422,7 @@ mod tests {
             language: Language::English,
         }
         .calculate(&[], &HashMap::new());
-        assert_eq!(result_code(&result), "TP-SHA-0");
+        assert_eq!(result.code, "TP-SHA-0");
     }
 
     #[test]

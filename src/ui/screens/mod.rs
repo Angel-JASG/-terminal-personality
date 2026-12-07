@@ -232,7 +232,12 @@ fn results(frame: &mut Frame, app: &App) {
     let language = app.language();
     let labels = language.text();
     let area = centered(frame.area(), 78, 28);
-    frame.render_widget(components::panel(labels.result), area);
+    let result = app.result();
+    let panel_title = result.map_or_else(
+        || labels.result.to_string(),
+        |value| format!("{} · {}", labels.result, value.code),
+    );
+    frame.render_widget(components::panel(&panel_title), area);
     let body = area.inner(Margin::new(2, 1));
     let rows = Layout::default()
         .direction(Direction::Vertical)
@@ -247,7 +252,6 @@ fn results(frame: &mut Frame, app: &App) {
             Constraint::Min(1),
         ])
         .split(body);
-    let result = app.result();
     let title = result
         .map(|value| value.archetype_name.as_str())
         .unwrap_or("[PERSONALITY NAME]");

@@ -7,7 +7,7 @@ pub struct DimensionScore {
 
 #[derive(Debug, Clone)]
 pub struct ResultSummary {
-    pub archetype_id: String,
+    pub code: String,
     pub archetype_name: String,
     pub description: String,
     pub dimensions: Vec<DimensionScore>,

@@ -20,13 +20,19 @@ pub(crate) fn export_result_to(
     language: Language,
     result: &ResultSummary,
 ) -> io::Result<String> {
-    let (you_are, dimensions_title, practices_title) = match language {
-        Language::English => ("YOU ARE...", "Dimensions", "Practices to try"),
-        Language::Spanish => ("TU RESULTADO...", "Dimensiones", "Prácticas a probar"),
+    let (you_are, code_title, dimensions_title, practices_title) = match language {
+        Language::English => ("YOU ARE...", "Code", "Dimensions", "Practices to try"),
+        Language::Spanish => (
+            "TU RESULTADO...",
+            "Código",
+            "Dimensiones",
+            "Prácticas a probar",
+        ),
     };
     let mut report = String::new();
     report.push_str("# Terminal Personality\n\n");
     report.push_str(&format!("## {you_are}\n\n{}\n\n", result.archetype_name));
+    report.push_str(&format!("{code_title}: {}\n\n", result.code));
     report.push_str(&format!("{}\n\n", result.description));
     report.push_str(&format!("## {dimensions_title}\n\n"));
     report.push_str("| Dimension | Value |\n|---|---|\n");
@@ -93,6 +99,7 @@ mod tests {
         let contents = fs::read_to_string(&filename).expect("file readable");
         assert!(contents.starts_with("# Terminal Personality"));
         assert!(contents.contains(&summary.archetype_name));
+        assert!(contents.contains(&format!("Code: {}", summary.code)));
         fs::remove_file(&filename).ok();
     }
 
